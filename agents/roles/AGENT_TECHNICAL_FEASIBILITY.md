@@ -1,5 +1,7 @@
 # SkillBot — Technical Feasibility Analyst
 
+**Утверждено:** Founder / Product Owner, 2026-10-24
+
 **Роль:** Technical Feasibility Analyst  
 **Этап:** Product Discovery  
 **Координатор:** Product Lead  
