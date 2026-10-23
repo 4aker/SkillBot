@@ -1,0 +1,86 @@
+# SkillBot document registry — initial inventory draft.
+# Paths are planned GitHub destinations; source files have not yet been imported.
+# Original document content and original status wording are preserved.
+registry_version: '0.1.0'
+registry_status: draft
+project: SkillBot
+repository: 4aker/SkillBot
+versioning_policy: draft-0.1.0
+baseline_id: null
+
+documents:
+  - document_id: PRODUCT-VISION
+    path: project-docs/product/PRODUCT_VISION.md
+    source_filename: PRODUCT_VISION.md
+    source_version: '1.0'
+    version: '1.0.0'
+    source_status: 'согласованная основная продуктовая концепция (не техническое задание)'
+    status: unverified
+    owner: Founder / Product Owner
+    approved_by: null
+    approval_reference: null
+    updated_at: '2026-10-22'
+
+  - document_id: PRODUCT-DISCOVERY
+    path: project-docs/product/PRODUCT_DISCOVERY.md
+    source_filename: PRODUCT_DISCOVERY.md
+    source_version: '1.2'
+    version: '1.2.0'
+    source_status: 'рабочая гипотеза для обсуждения, не утверждённое техническое решение'
+    status: draft
+    owner: unverified
+    approved_by: null
+    approval_reference: null
+    updated_at: '2026-10-23'
+
+  - document_id: PRODUCT-TEAM-WORKFLOW
+    path: project-docs/product/PRODUCT_TEAM_WORKFLOW.md
+    source_filename: PRODUCT_TEAM_WORKFLOW.md
+    source_version: '1.1'
+    version: '1.1.0'
+    source_status: 'рабочий регламент команды Product Discovery'
+    status: unverified
+    owner: Founder / Product Owner
+    approved_by: null
+    approval_reference: null
+    updated_at: '2026-10-23'
+    notes: 'Операционный регламент Discovery; не универсальный Workflow Protocol.'
+
+  - document_id: SKILLBOT-DECISIONS
+    path: project-docs/product/SKILLBOT_DECISIONS_CLEAN.md
+    source_filename: SKILLBOT_DECISIONS_CLEAN.md
+    source_version: '1.2'
+    version: '1.2.0'
+    source_status: 'действующий журнал утверждённых решений'
+    status: unverified
+    owner: Founder / Product Owner
+    approved_by: null
+    approval_reference: null
+    updated_at: '2026-10-23'
+    notes: 'Статус отдельных решений не приравнивается к документальному approval record.'
+
+  - document_id: PRODUCT-RESEARCH-PLAN
+    path: project-docs/product/PRODUCT_RESEARCH_PLAN.md
+    source_filename: PRODUCT_RESEARCH_PLAN.md
+    source_version: null
+    version: null
+    source_status: 'рабочий план первого исследовательского цикла (управляется Product Lead)'
+    status: unverified
+    owner: Product Lead
+    approved_by: null
+    approval_reference: null
+    updated_at: '2026-10-23'
+    research_cycle: 1
+
+  - document_id: PRODUCT-DISCOVERY-SYNTHESIS
+    path: project-docs/product/PRODUCT_DISCOVERY_SYNTHESIS.md
+    source_filename: PRODUCT_DISCOVERY_SYNTHESIS.md
+    source_version: null
+    version: null
+    source_status: 'кабинетный этап завершён; пользовательская и практическая техническая валидация не проведены'
+    status: unverified
+    owner: Product Lead
+    approved_by: null
+    approval_reference: null
+    updated_at: '2026-10-23'
+    research_cycle: 1
