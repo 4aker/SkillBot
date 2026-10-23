@@ -1,8 +1,8 @@
-# SkillBot document registry — initial inventory draft.
+# SkillBot document registry — canonical document inventory.
 # Canonical inventory of imported source documents; source wording is preserved.
 # Original document content and original status wording are preserved.
-registry_version: '0.1.0'
-registry_status: draft
+registry_version: '0.2.0'
+registry_status: approved
 project: SkillBot
 repository: 4aker/SkillBot
 workflow_protocol: project-docs/governance/DOCUMENT_WORKFLOW_PROTOCOL.md
@@ -15,10 +15,10 @@ documents:
     source_version: '1.0'
     version: '1.0.0'
     source_status: 'согласованная основная продуктовая концепция (не техническое задание)'
-    status: unverified
+    status: approved
     owner: Founder / Product Owner
-    approved_by: null
-    approval_reference: null
+    approved_by: Founder / Product Owner
+    approval_reference: 'SKILLBOT_DECISIONS_CLEAN.md DEC-001'
     updated_at: '2026-10-22'
 
   - document_id: PRODUCT-DISCOVERY
@@ -84,3 +84,63 @@ documents:
     approval_reference: null
     updated_at: '2026-10-23'
     research_cycle: 1
+  - document_id: DOCUMENT-WORKFLOW-PROTOCOL
+    path: project-docs/governance/DOCUMENT_WORKFLOW_PROTOCOL.md
+    source_filename: DOCUMENT_WORKFLOW_PROTOCOL.md
+    source_version: '0.2.2'
+    version: '0.2.2'
+    source_status: 'рабочий операционный протокол, согласованный Founder в части упрощения процесса'
+    status: in_review
+    owner: Product Lead
+    approved_by: null
+    approval_reference: null
+    updated_at: '2026-10-24'
+    notes: 'Рабочий протокол применяется; полное утверждение документа отдельно не подтверждено.'
+
+  - document_id: AGENT-PRODUCT-LEAD
+    path: agents/roles/AGENT_PRODUCT_LEAD.md
+    source_filename: AGENT_PRODUCT_LEAD.md
+    source_version: null
+    version: null
+    source_status: 'утверждённая роль AI-агента'
+    status: approved
+    owner: Product Lead
+    approved_by: Founder / Product Owner
+    approval_reference: 'Founder approval in project conversation, 2026-10-24'
+    updated_at: '2026-10-24'
+
+  - document_id: AGENT-MARKET-INTELLIGENCE
+    path: agents/roles/AGENT_MARKET_INTELLIGENCE.md
+    source_filename: AGENT_MARKET_INTELLIGENCE.md
+    source_version: null
+    version: null
+    source_status: 'утверждённая роль AI-агента'
+    status: approved
+    owner: Market Intelligence Analyst
+    approved_by: Founder / Product Owner
+    approval_reference: 'Founder approval in project conversation, 2026-10-24'
+    updated_at: '2026-10-24'
+
+  - document_id: AGENT-PRODUCT-RESEARCH
+    path: agents/roles/AGENT_PRODUCT_RESEARCH.md
+    source_filename: AGENT_PRODUCT_RESEARCH.md
+    source_version: null
+    version: null
+    source_status: 'утверждённая роль AI-агента'
+    status: approved
+    owner: Product Research Analyst
+    approved_by: Founder / Product Owner
+    approval_reference: 'Founder approval in project conversation, 2026-10-24'
+    updated_at: '2026-10-24'
+
+  - document_id: AGENT-TECHNICAL-FEASIBILITY
+    path: agents/roles/AGENT_TECHNICAL_FEASIBILITY.md
+    source_filename: AGENT_TECHNICAL_FEASIBILITY.md
+    source_version: null
+    version: null
+    source_status: 'утверждённая роль AI-агента'
+    status: approved
+    owner: Technical Feasibility Analyst
+    approved_by: Founder / Product Owner
+    approval_reference: 'Founder approval in project conversation, 2026-10-24'
+    updated_at: '2026-10-24'
