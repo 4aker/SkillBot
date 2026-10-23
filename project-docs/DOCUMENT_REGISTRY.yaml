@@ -1,11 +1,11 @@
 # SkillBot document registry — initial inventory draft.
-# Paths are planned GitHub destinations; source files have not yet been imported.
+# Canonical inventory of imported source documents; source wording is preserved.
 # Original document content and original status wording are preserved.
 registry_version: '0.1.0'
 registry_status: draft
 project: SkillBot
 repository: 4aker/SkillBot
-versioning_policy: draft-0.1.0
+workflow_protocol: project-docs/governance/DOCUMENT_WORKFLOW_PROTOCOL.md
 baseline_id: null
 
 documents:
