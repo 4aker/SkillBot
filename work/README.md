@@ -1,3 +1,12 @@
-# Work registry
+# SkillBot — задачи
 
-Register project tasks here as TASK-NNN. Task IDs are unique within this repository and are not reused. No task has been registered yet.
+Product Lead регистрирует задачи здесь. ID вида `TASK-NNN` уникален в рамках SkillBot и не используется повторно.
+
+| ID | Цель | Исполнитель | Статус | Результат |
+| --- | --- | --- | --- | --- |
+
+Статусы: `todo`, `in_progress`, `review`, `done`, `blocked`.
+
+Агент читает исходные документы непосредственно из GitHub и указывает использованный commit SHA в результате. Рабочие материалы задачи размещаются в Dropbox: `/SkillBot/work/TASK-NNN/` (папка создаётся при необходимости). Постоянные результаты публикуются в GitHub после проверки и соответствующего согласования.
+
+Пока задачи не зарегистрированы. Не создавать фиктивную `TASK-001` для проверки механизма.
