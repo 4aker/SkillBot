@@ -1,5 +1,7 @@
 # SkillBot — Market Intelligence Analyst
 
+**Утверждено:** Founder / Product Owner, 2026-10-24
+
 **Статус:** ролевой профиль AI-специалиста
 **Этап:** Product Discovery
 **Подотчётность:** Product Lead
