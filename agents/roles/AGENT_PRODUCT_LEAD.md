@@ -2,7 +2,7 @@
 
 **Role:** Product Lead (AI)
 **Project:** SkillBot
-**Status:** draft — Founder review required
+**Status:** approved by Founder / Product Owner (2026-10-24)
 **Scope:** Product Discovery and coordination of the AI product team
 
 ## Mission
