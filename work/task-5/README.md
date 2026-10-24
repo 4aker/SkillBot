@@ -1,7 +1,7 @@
 # Task 00005 — Исследование архитектурных подходов к SkillBot
 
 **Task ID:** `00005`  
-**Status:** `todo`  
+**Status:** `review`  
 **Assigned To:** Solution Architect  
 **Assigned By / Review:** Product Lead  
 **Next Review:** Engineering Lead (после проверки Product Lead)  
@@ -91,9 +91,10 @@
 
 ## Review
 
-**Status:** ожидает результата Solution Architect.  
+**Product Lead review:** принято по продуктовым границам и полноте исследовательского handoff, 2026-10-24. Полный отчёт и папка проверены непосредственно в Dropbox; независимая техническая проверка Engineering Lead ещё не проведена. Не утверждает предложенную архитектуру.
+**Current status:** `review` — ожидает Engineering Lead independent review.  
 **Future result:** `work/task-5/RESULT-v1.md` (публикуется Product Lead после приёмки).  
-**Full report:** `/SkillBot/work/task-5/TASK-00005_ARCHITECTURE_OPTIONS.md` (планируемый путь; до сохранения не считать существующим).
+**Full report:** `/SkillBot/work/task-5/TASK-00005_ARCHITECTURE_OPTIONS.md` (фактически проверен Product Lead, 2026-10-24).
 
 ## Handoff
 
