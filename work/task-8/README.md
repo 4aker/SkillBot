@@ -1,0 +1,73 @@
+# TASK-00008 — План контролируемой практической проверки SkillBot: Claude Free Web + iOS
+
+**Task ID:** `00008`  
+**Status:** `todo`  
+**Assigned To:** Engineering Lead  
+**Independent Review:** Solution Architect (после подготовки Engineering Lead)  
+**Product Review / Coordination:** Product Lead  
+**Source:** согласие Founder начать подготовку практической проверки, 2026-10-24  
+**GitHub Source of Truth:** `4aker/SkillBot`, branch `main`  
+**Dropbox Working Space:** `/SkillBot/work/task-8/` (создать по необходимости)
+
+## Цель и граница разрешения
+
+Подготовить **конкретный безопасный Experiment Plan** для проверки SkillBot-пути с существующими Skill-источниками и разрешёнными механизмами **Claude Free в браузере и в iOS-приложении на iPhone**. Founder согласовал использование этих двух surfaces для проверки и начало подготовки.
+
+**Это поручение разрешает проектирование, проверку публичной документации и подготовку плана, но НЕ запуск загрузок/install, code execution, тестирование аккаунта Founder, изменение настроек, работу с личными данными или разработку SaaS.** Фактическое выполнение тестов начнётся отдельно после принятия плана Founder.
+
+## Неприкосновенная рамка — Product Vision / DEC-016
+
+> SkillBot — единая точка доступа к AI Skills, которая сопровождает пользователя от его запроса до применения подходящего Skill в привычной AI-среде.
+
+> SkillBot объединяет существующие источники AI Skills и разрешённые механизмы разных AI-платформ в единый, понятный и проверяемый пользовательский путь от запроса до использования Skill.
+
+Claude web и iOS — **используемые поверхности существующей платформы**, не конкуренты SkillBot. Эксперимент обязан проверять цельный маршрут, а не только «ZIP загружается». A Discovery и B Compatibility & Connection — равноценные пользовательские ценности, C Efficiency — сквозной элемент. Не утверждать Claude как первую платформу продукта/MVP.
+
+## Обязательный адресный контекст
+
+Читать актуальные версии в GitHub и указать реально прочитанные SHA:
+- `agents/roles/AGENT_ENGINEERING_LEAD.md`;
+- `agents/roles/AGENT_SOLUTION_ARCHITECT.md` — для маршрута independent review;
+- `project-docs/product/PRODUCT_VISION.md`;
+- `project-docs/product/SKILLBOT_DECISIONS_CLEAN.md`, прежде всего DEC-016;
+- `project-docs/product/PRODUCT_PROTOTYPE_DIRECTION.md`;
+- `project-docs/governance/DOCUMENT_WORKFLOW_PROTOCOL.md`;
+- `work/task-5/RESULT-v2.md`;
+- `work/task-6/RESULT-v1.md`;
+- `work/task-7/RESULT-v1.md`.
+
+**Детальная техническая зависимость:** прочитать полный отчёт `/SkillBot/work/task-7/TASK_00007_TECHNICAL_JOURNEY_FEASIBILITY.md` в Dropbox, включая source/provenance, Claude entitlement, evidence, unknowns и E1–E5. Остальные полные отчёты — только при точной необходимости.
+
+Актуальные официальные источники Anthropic проверить заново, в частности:
+- https://support.claude.com/en/articles/12512180-use-skills-in-claude
+- https://support.claude.com/en/articles/12512198-how-to-create-custom-skills
+- https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude
+- https://support.claude.com/en/articles/15520349-use-claude-cowork-on-web-desktop-and-mobile
+
+Не переносить документированное **mobile Cowork** на обычный Claude iOS chat без проверки. Не приписывать iOS возможность ZIP upload без явной документации/наблюдения.
+
+## Планируемый объект испытания
+
+**Один личный тестовый аккаунт Claude Free**, два интерфейса: `claude.ai` в браузере (фиксировать browser/OS) и **Claude iOS app** (фиксировать версию). **Один безопасный, понятный тестовый Skill** с прослеживаемым происхождением и чётким контрольным поведением. Предложить 1–2 документируемых кандидата либо полностью обозримый минимальный текстовый Skill без запуска скриптов, сетевых запросов, секретов и чувствительных данных. Подготовка тестового Skill/ZIP в плане — описание состава и метода инспекции, **не выполнение/установка сейчас**. Предусмотреть лимиты бесплатного тарифа.
+
+## Что должен содержать Experiment Plan
+
+1. **Предпосылки и preflight:** реальные возможности аккаунта Free, `Settings → Capabilities → Code execution and file creation`, доступность `Customize → Skills` в web и iOS; точное различие настройки, native ZIP upload, отображения и вызова Skill. Где отсутствует UI — зарегистрировать `UNKNOWN / NOT AVAILABLE ON TESTED SURFACE`, без обхода прав.
+2. **Две поверхности, один аккаунт:** проверка загрузки на web, отдельная попытка выяснить, поддерживается ли upload в iOS, обнаружение Skills на каждой surface, возможная cross-surface видимость; ни наличие shared account, ни текст документации не считать доказательством реальной синхронизации.
+3. **Сценарий A:** потребность обычным языком → осознанное решение, нужен ли Skill → выбор существующего источника/кандидата → provenance/inspection → совместимость с `Claude Free web/iOS` → authorized connection → visible evidence → конкретная проверочная задача. Допустим `NO_SKILL_NEEDED` и честный отказ.
+4. **Сценарий B:** заданный URL/ZIP/Skill → identity/revision/license → read-only inspection → entitlement/permission → native guided upload/enable → visibility в web/iOS → safe task; если upload iOS недоступен — это фиксируемый UX/compatibility outcome, а не провал всей концепции.
+5. **Сценарий C:** где можно сократить пользовательские шаги и повторный ввод между web и iOS, не пропуская предупреждения, consent, provenance и проверку.
+6. **Операциональный пошаговый протокол** для Founder как тестировщика: последовательность действий, что сфотографировать/записать (без паролей, секретов и приватных данных), ожидаемое наблюдение, fallback, время/лимиты, критерии STOP и восстановления настройки. Не требовать и не собирать credentials.
+7. **Доказательства:** отдельно S1 package inspected; S2 conditional compatibility; S3 action reported; S4 platform discovered (источник наблюдения, поверхность, версия, timestamp); S5 task succeeded и осторожная атрибуция Skill. Нельзя засчитывать S5 просто по хорошему ответу без достаточного invocation evidence; сохранять `UNVERIFIED` при его отсутствии.
+8. **Безопасность:** ZIP/path traversal, injection, third-party contents; безопасный test fixture, отсутствие исполнения чужих скриптов; допуск только своего и явно доверенного аккаунта, никакой admin/remote write и обход тарифных ограничений.
+9. **Матрица acceptance и тестовый журнал:** A/B, web/iOS, positive/negative, permission denial, unknowns. Чёткие PASS/FAIL/BLOCKED/UNVERIFIED и критерии завершения.
+10. **Минимальные реальные ресурсы:** что и кем должно быть предоставлено (аккаунт, iPhone, браузер, safe Skill, user consent), ограничения и что дополнительно необходимо явно согласовать Founder перед тестом.
+11. **Review handoff:** готовый план для независимого review Solution Architect, с вопросом, действительно ли тест проверяет объединение источника и native mechanism в единый пользовательский путь, а не только функции Claude.
+
+## Порядок и результат
+
+Engineering Lead сохраняет полный `TASK_00008_EXPERIMENT_PLAN.md` (или другое ясное имя) в Dropbox `/SkillBot/work/task-8/` и передаёт Product Lead точный путь. **Затем** Product Lead направляет его на отдельный независимый review Solution Architect. После review Product Lead представляет Founder план и запрашивает явное разрешение на фактическое исполнение, риски и объём действий.
+
+**Критерии приёмки:** минимум лишних шагов, два интерфейса одного Free аккаунта, полный A/B путь и C, явные hypotheses vs observed, конкретный safe Skill и чеклист test evidence, no premature SaaS architecture/stack/MVP, исполнение NOT RUN.
+
+Основные отчёты и папка Dropbox остаются после закрытия. Исполнитель не меняет GitHub/статус самостоятельно. Новых агентов и параллельных задач не создавать.
