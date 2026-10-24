@@ -96,3 +96,12 @@ This task is **Product Lead-owned**. Before it is declared `done`, Founder must 
 All reviewers must receive links to the eventual accepted decisions and each other's findings. Dropbox full reports remain retained. GitHub commits are not themselves Founder approval.
 
 **Current disposition:** DRAFT SUBMITTED TO FOUNDER FOR REVIEW — NO stack, architecture, platform, budget, release sequencing or actual code implementation authorized solely by this draft.
+
+## Founder decision — requirements baseline accepted for elaboration (2026-10-24)
+
+**Decision:** Founder agreed to use TASK-00009 as the **baseline for sequential product requirements discussion**, and reaffirmed that architecture, stack, infrastructure and development tooling are selected **after requirements** through Solution Architect proposal, independent Engineering Lead review and final Founder approval, before the delivery roadmap and implementation.
+
+**Approval scope:** A/B equal core value, C cross-cutting, DEC-016 and full-product development direction. **This is not yet final approval of all open scope/channel/platform/profile decisions** in §3; they must be brought to Founder in manageable order, decided, and recorded before this requirements task is declared `done`.
+
+**Next Founder discussion:** initial entry channels (external and/or in-platform) and delivery sequencing without deleting either direction from long-term Product Vision. Do not preselect stack, infrastructure, Claude as first release target or a disposable prototype. Communicate finalized decisions and the eventual accepted result to **both** Solution Architect and Engineering Lead via canonical GitHub references.
+
