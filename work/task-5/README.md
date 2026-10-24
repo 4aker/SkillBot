@@ -1,7 +1,7 @@
 # Task 00005 — Исследование архитектурных подходов к SkillBot
 
 **Task ID:** `00005`  
-**Status:** `in_progress`  
+**Status:** `done`  
 **Assigned To:** Solution Architect  
 **Assigned By / Review:** Product Lead  
 **Independent Review:** Engineering Lead — первая редакция завершена; требуется повторная оценка после корректировки архитектурных выводов  
@@ -109,15 +109,21 @@ SkillBot — **инструмент экосистемы**, а не конкур
 
 Архитектурные варианты сопоставлены с полной Product Vision, A/B/C и UX-принципами; неизвестные и ограничения явно отмечены; отсутствуют преждевременное утверждение MVP, стека, платформы и архитектуры. Сформулированы проверяемые гипотезы, риски, рекомендация и материал для независимого review Engineering Lead.
 
+## Финальная приёмка 2026-10-24
+
+Product Lead проверил в Dropbox исправленное заключение Solution Architect `TASK-00005_ARCHITECTURE_REASSESSMENT_DEC-016.md` и повторный независимый review Engineering Lead `TASK-00005_ENGINEERING_LEAD_REREVIEW_DEC-016.md`. Исправления соответствуют DEC-016. Исходный `RESULT-v1.md` остаётся историческим с отозванной приёмкой. Принято только **исследование**, не архитектура, MVP, стек, первая платформа или разрешение на эксперименты/разработку. Все platform E2E — NOT RUN. Основные четыре Dropbox-документа сохраняются.
+
+Ключевые выводы: существующие каталоги и нативные механизмы — компоненты единого маршрута SkillBot, не конкуренты; O2 — логическая capability-карта (не обязательный backend); O1 — вариант guided/user-mediated исполнения частей маршрута; O3 — опциональный локальный путь; универсальный O4 не подтверждён. Engineering Lead отозвал неверный F6 как критерий существования продукта. Сценарии A/B равноприоритетны, C сохранён. Продуктовая рамка — Product Vision и DEC-016.
+
 ## Review
 
 **Product Lead reassessment review (2026-10-24):** целевая доработка Solution Architect по DEC-016 проверена и принята **для передачи на независимый повторный Engineering Lead review**. Основные продуктовые противоречия устранены; архитектура и реализация не утверждены.
 **Verified revised report (Dropbox):** `/SkillBot/work/task-5/TASK-00005_ARCHITECTURE_REASSESSMENT_DEC-016.md` — прочитан Product Lead.
 **Next executor:** Engineering Lead — independent re-review of revised architectural conclusions, particularly O1/O2 separation, F6 and whole route A/B/C.
 
-**Status:** `in_progress` — целевая доработка архитектурных выводов по DEC-016.  
+**Status:** `done` — целевая доработка завершена, исправленное исследование принято Product Lead.  
 **Previous result:** `work/task-5/RESULT-v1.md` — **приёмка отозвана, superseded/pending correction; не использовать как утверждённый архитектурный вывод**.  
-**Next accepted result:** `work/task-5/RESULT-v2.md` — создать только после повторного независимого review и Product Lead acceptance.  
+**Corrected research acceptance:** Product Lead, 2026-10-24; см. раздел «Финальная приёмка».  
 **Original architecture report:** `/SkillBot/work/task-5/TASK-00005_ARCHITECTURE_OPTIONS.md` — сохранён.  
 **Original engineering review:** `/SkillBot/work/task-5/TASK-00005_ENGINEERING_LEAD_INDEPENDENT_REVIEW.md` — сохранён.  
 **Founder-approved decision:** DEC-016; **никакая архитектура, MVP, платформа или стек не утверждены**.
