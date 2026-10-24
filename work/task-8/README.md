@@ -1,7 +1,7 @@
 # TASK-00008 — План контролируемой практической проверки SkillBot: Claude Free Web + iOS
 
 **Task ID:** `00008`  
-**Status:** `todo`  
+**Status:** `in_review`  
 **Assigned To:** Engineering Lead  
 **Independent Review:** Solution Architect (после подготовки Engineering Lead)  
 **Product Review / Coordination:** Product Lead  
@@ -63,6 +63,19 @@ Claude web и iOS — **используемые поверхности суще
 9. **Матрица acceptance и тестовый журнал:** A/B, web/iOS, positive/negative, permission denial, unknowns. Чёткие PASS/FAIL/BLOCKED/UNVERIFIED и критерии завершения.
 10. **Минимальные реальные ресурсы:** что и кем должно быть предоставлено (аккаунт, iPhone, браузер, safe Skill, user consent), ограничения и что дополнительно необходимо явно согласовать Founder перед тестом.
 11. **Review handoff:** готовый план для независимого review Solution Architect, с вопросом, действительно ли тест проверяет объединение источника и native mechanism в единый пользовательский путь, а не только функции Claude.
+
+## Product Lead preliminary review — 2026-10-24
+
+**Status:** `in_review` — Engineering Lead plan received and inspected in Dropbox; accepted **for independent Solution Architect review only**, not approved for execution.  
+**Verified full plan:** `/SkillBot/work/task-8/TASK_00008_EXPERIMENT_PLAN.md`.
+
+**Review focus:**
+1. Synthetic `skillbot-format-check` supports controlled connection and execution tests but **does not establish real source federation/discovery**. Confirm valid A/B boundaries and document this limitation.
+2. Output following instructions is not sufficient proof of Skill invocation; assess independent evidence/attribution and honest `UNVERIFIED`.
+3. Founder already observed on Claude Free iOS: `Code execution and file creation` is present; `+` → `Skills` exposes a searchable list of five entries (`/deep-research`, `/google-workspace`, `/import-memory`, `/morning`, `/skill-creator`). These are **user-supplied screenshot observations**, not proof of custom upload or actual invocation. Account/feature state can change.
+4. Ensure ordinary Claude Free iOS Chat is not conflated with paid Cowork, and future Web/iOS consent/security checks remain explicit.
+
+**Next handoff:** Solution Architect → Product Lead → Founder approval before actual account operations. Preserve full Dropbox report and folder. No authorization to execute experiments.
 
 ## Порядок и результат
 
