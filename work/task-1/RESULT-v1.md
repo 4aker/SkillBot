@@ -24,6 +24,6 @@
 
 ## Рабочие материалы и контекст
 
-Dropbox (исторический путь, не переименован): `/SkillBot/work/TASK-001/TASK-001_TECHNICAL_FEASIBILITY.md`.
+Dropbox: `/SkillBot/work/task-1/TASK-001_TECHNICAL_FEASIBILITY.md`.
 
 Этот файл фиксирует **принятый стабильный вывод**, а не копирует полный рабочий отчёт.
