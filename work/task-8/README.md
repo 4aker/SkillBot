@@ -124,3 +124,16 @@ Engineering Lead сохраняет полный `TASK_00008_EXPERIMENT_PLAN.md`
 
 **Still open:** public-source read-only mapping and actual A Discovery, negative/NO_SKILL_NEEDED path, measured C, baseline (if authorized), detailed account state reconciliation and final disposition of test Skill. **Do not close live experiment or claim product-level E2E validation solely from these positives.** Planning deliverable remains `done`; live experiment is `in_progress`. No authorized deletion or change to other Skills.
 
+
+## FINAL TEAM HANDOFF — 2026-10-24
+
+**Product Lead decision:** The positive native Skill connection/use route has been demonstrated and accepted. **Research outcome closed**; do not require more experiments, fixture deletion, baseline, public-source sampling or account-retention decisions to acknowledge the observed result. Untested cases remain explicitly unverified.
+
+**Current canonical accepted result:** [RESULT-v2.md](./RESULT-v2.md) — read this before starting downstream work. [RESULT-v1.md](./RESULT-v1.md) is historical interim reporting. The `Status: done` above now covers preparation and the accepted tested positive-path result; it **does not assert** full exhaustive protocol execution or validated SkillBot SaaS.
+
+**Engineering Lead:** acknowledge the result, capture implications for permitted native handoff/cross-surface reuse and technical constraints in brief reply to Product Lead; no independent testing, solution selection or implementation authority inferred.
+
+**Solution Architect:** acknowledge the result and supply architectural implications for a minimal end-to-end prototype while preserving A/B/C and DEC-016, no premature ADR or platform/MVP/stack decision.
+
+**Product Lead:** integrate both notes for Founder's prototype-scope discussion, not an automatically approved implementation. Full detailed report supplied in conversation as `TASK_00008_EXPERIMENT_RESULTS_v1.md` and not yet saved in Dropbox; do not claim otherwise.
+
