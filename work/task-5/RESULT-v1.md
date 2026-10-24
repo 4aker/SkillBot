@@ -1,11 +1,13 @@
-# Task 00005 — Accepted Research Result v1
+# Task 00005 — Research Result v1 (Acceptance Withdrawn)
+
+**CURRENT STATUS (2026-10-24): ACCEPTANCE WITHDRAWN / SUPERSEDED PENDING REASSESSMENT.** Product Lead reopened TASK-00005. The original engineering review relied in part on an incorrect competitive-superiority premise. This document is retained for traceability, **not approved as the basis for an architecture or implementation decision**. See current `work/task-5/README.md` and DEC-016. New acceptance must be recorded separately as `RESULT-v2.md` after the Architect's targeted rework and Engineering Lead's independent re-review. Original Dropbox reports are preserved.
 
 **Task:** `work/task-5/README.md`  
 **Executor:** Solution Architect  
 **Independent reviewer:** Engineering Lead  
 **Product reviewer:** Product Lead  
 **Review date:** 2026-10-24  
-**Decision:** Accepted as architectural **research** with material engineering qualifications. **No architecture, platform, MVP, technology stack or development authorization approved.**
+**Historical decision, now withdrawn:** Research was accepted with material engineering qualifications; acceptance was retracted on 2026-10-24 pending DEC-016 reassessment. **No architecture, platform, MVP, technology stack or development authorization approved.**
 
 ## Полные рабочие материалы (Dropbox, сохраняются после закрытия)
 
@@ -14,7 +16,7 @@
 
 Product Lead фактически прочитал оба файла в Dropbox, проверил наличие и сохранность. Основные файлы и папка не подлежат обычной очистке. Не копировать здесь полные отчёты.
 
-## Принятый исследовательский результат
+## Исторические выводы первой редакции — не действующая приёмка
 
 - Сценарии **A Discovery** и **B Compatibility & Connection** остаются равноприоритетными пользовательскими ценностями, **C Efficiency & Automation** — дополнительная; сохраняется полная Product Vision и Unified Adaptive Experience.
 - Solution Architect предлагает **O2: общее логическое capability/orchestration-ядро с платформенными adapters**, допускающее user-mediated guided steps, как возможное направление. Это **не** выбранная архитектура или технический implementation baseline.
