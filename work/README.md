@@ -4,7 +4,7 @@ Product Lead регистрирует задачи здесь. ID вида `TASK
 
 | ID | Цель | Исполнитель | Статус | Результат |
 | --- | --- | --- | --- | --- |
-| [TASK-001](task-001/README.md) | Проверить реализуемые механизмы поиска, проверки и подключения Skills | Technical Feasibility Analyst | review | `/SkillBot/work/TASK-001/TASK-001_TECHNICAL_FEASIBILITY.md` |
+| [TASK-001](task-001/README.md) | Проверить реализуемые механизмы поиска, проверки и подключения Skills | Technical Feasibility Analyst | done | [Принятый отчёт](task-001/TASK-001_TECHNICAL_FEASIBILITY.md) |
 
 Статусы: `todo`, `in_progress`, `review`, `done`, `blocked`.
 
