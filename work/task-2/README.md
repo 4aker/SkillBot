@@ -1,7 +1,7 @@
 # Task 00002 — User Journey Requirements
 
 **Task ID:** `00002`  
-**Status:** `todo`  
+**Status:** `done`  
 **Assigned To:** Product Research Analyst  
 **Assigned By / Review:** Product Lead  
 **Source:** Founder approval to create three specialist tasks, 2026-10-24  
@@ -25,6 +25,11 @@
 
 ## Границы полномочий
 Это аналитическая задача, не разрешение самостоятельно утверждать MVP, первую платформу, архитектуру, бюджет или Product Vision. Не проводить интервью и не создавать новый общий исследовательский цикл. Сохранять равноправие сценариев A и B.
+
+## Review
+**Accepted:** Product Lead, 2026-10-24.  
+**Result:** `work/task-2/RESULT-v1.md`.  
+**Full report:** `/SkillBot/work/task-2/TASK_00002_USER_JOURNEY_REQUIREMENTS.md`.
 
 ## Handoff
 Сохранить полный результат в Dropbox `/SkillBot/work/task-2/` и сообщить точный путь и краткое резюме Founder для передачи Product Lead. Product Lead проводит review; после приёмки публикует стабильный `RESULT-v1.md` в этой папке GitHub. Не изменять статус самостоятельно.
