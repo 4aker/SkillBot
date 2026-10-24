@@ -111,6 +111,10 @@ SkillBot — **инструмент экосистемы**, а не конкур
 
 ## Review
 
+**Product Lead reassessment review (2026-10-24):** целевая доработка Solution Architect по DEC-016 проверена и принята **для передачи на независимый повторный Engineering Lead review**. Основные продуктовые противоречия устранены; архитектура и реализация не утверждены.
+**Verified revised report (Dropbox):** `/SkillBot/work/task-5/TASK-00005_ARCHITECTURE_REASSESSMENT_DEC-016.md` — прочитан Product Lead.
+**Next executor:** Engineering Lead — independent re-review of revised architectural conclusions, particularly O1/O2 separation, F6 and whole route A/B/C.
+
 **Status:** `in_progress` — целевая доработка архитектурных выводов по DEC-016.  
 **Previous result:** `work/task-5/RESULT-v1.md` — **приёмка отозвана, superseded/pending correction; не использовать как утверждённый архитектурный вывод**.  
 **Next accepted result:** `work/task-5/RESULT-v2.md` — создать только после повторного независимого review и Product Lead acceptance.  
