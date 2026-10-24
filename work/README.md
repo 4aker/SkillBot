@@ -4,6 +4,7 @@ Product Lead регистрирует задачи здесь. ID вида `TASK
 
 | ID | Цель | Исполнитель | Статус | Результат |
 | --- | --- | --- | --- | --- |
+| [TASK-001](TASK-001.md) | Проверить реализуемые механизмы поиска, проверки и подключения Skills | Technical Feasibility Analyst | todo | — |
 
 Статусы: `todo`, `in_progress`, `review`, `done`, `blocked`.
 
