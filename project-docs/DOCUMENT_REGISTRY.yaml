@@ -144,3 +144,15 @@ documents:
     approved_by: Founder / Product Owner
     approval_reference: 'Founder approval in project conversation, 2026-10-24'
     updated_at: '2026-10-24'
+
+  - document_id: AGENT-ENGINEERING-LEAD
+    path: agents/roles/AGENT_ENGINEERING_LEAD.md
+    source_filename: AGENT_ENGINEERING_LEAD.md
+    source_version: '1.0'
+    version: '1.0.0'
+    source_status: 'утверждённая роль AI-агента'
+    status: approved
+    owner: Engineering Lead
+    approved_by: Founder / Product Owner
+    approval_reference: 'Founder approval in project conversation, 2026-10-24; DEC-015'
+    updated_at: '2026-10-24'
