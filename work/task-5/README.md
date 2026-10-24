@@ -1,10 +1,10 @@
 # Task 00005 — Исследование архитектурных подходов к SkillBot
 
 **Task ID:** `00005`  
-**Status:** `review`  
+**Status:** `done`  
 **Assigned To:** Solution Architect  
 **Assigned By / Review:** Product Lead  
-**Next Review:** Engineering Lead (после проверки Product Lead)  
+**Independent Review:** Engineering Lead — завершён, 2026-10-24  
 **Source:** поручение Founder, 2026-10-24  
 **GitHub:** `4aker/SkillBot/work/task-5/README.md`  
 **Working space:** `/SkillBot/work/task-5/` (создаётся исполнителем при начале исследования)
@@ -91,16 +91,17 @@
 
 ## Review
 
-**Product Lead review:** принято по продуктовым границам и полноте исследовательского handoff, 2026-10-24. Полный отчёт и папка проверены непосредственно в Dropbox; независимая техническая проверка Engineering Lead ещё не проведена. Не утверждает предложенную архитектуру.
-**Current status:** `review` — ожидает Engineering Lead independent review.  
-**Future result:** `work/task-5/RESULT-v1.md` (публикуется Product Lead после приёмки).  
-**Full report:** `/SkillBot/work/task-5/TASK-00005_ARCHITECTURE_OPTIONS.md` (фактически проверен Product Lead, 2026-10-24).
+**Accepted:** Product Lead, 2026-10-24 — архитектурное исследование принято с существенными замечаниями Engineering Lead, без утверждения архитектуры.  
+**Result:** `work/task-5/RESULT-v1.md`.  
+**Full architecture report:** `/SkillBot/work/task-5/TASK-00005_ARCHITECTURE_OPTIONS.md` (фактически проверен Product Lead).  
+**Independent engineering review:** `/SkillBot/work/task-5/TASK-00005_ENGINEERING_LEAD_INDEPENDENT_REVIEW.md` (фактически проверен Product Lead).  
+**Research status:** `done`; platform E2E эксперименты не выполнены, стек/MVP/платформа и архитектура не утверждены.
 
 ## Handoff
 
 Как в задачах 00002–00004: исполнитель сохраняет **полный отчёт и существенный исследовательский контекст** в Dropbox `/SkillBot/work/task-5/` и передаёт точный путь и краткий итог Founder для Product Lead. Product Lead проверяет полный отчёт в Working Space, проводит review и после приёмки публикует компактный `RESULT-v1.md` в GitHub со ссылкой на основной отчёт. Рабочие материалы и папка задачи сохраняются после закрытия задачи. **Не предлагать удаление полного отчёта, существенного контекста или папки при передаче результата, в том числе с формулировкой «по отдельному подтверждению»; исключительное удаление этих материалов — только по прямому поручению Founder.** **Исполнитель не меняет статус задачи самостоятельно.**
 
-После принятия архитектурного исследования Product Lead отдельно передаёт его на независимую оценку Engineering Lead.
+Независимая оценка Engineering Lead получена и сохранена в Working Space. Следующие практические эксперименты требуют отдельного решения Founder.
 
 ## Границы полномочий
 
