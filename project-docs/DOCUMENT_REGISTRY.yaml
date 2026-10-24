@@ -156,3 +156,15 @@ documents:
     approved_by: Founder / Product Owner
     approval_reference: 'Founder approval in project conversation, 2026-10-24; DEC-015'
     updated_at: '2026-10-24'
+
+  - document_id: AGENT-SOLUTION-ARCHITECT
+    path: agents/roles/AGENT_SOLUTION_ARCHITECT.md
+    source_filename: AGENT_SOLUTION_ARCHITECT.md
+    source_version: '1.0'
+    version: '1.0.0'
+    source_status: 'организационная роль для активации Founder'
+    status: approved
+    owner: Solution Architect
+    approved_by: Founder / Product Owner
+    approval_reference: 'DEC-015; Founder direction to proceed in project conversation, 2026-10-24'
+    updated_at: '2026-10-24'
