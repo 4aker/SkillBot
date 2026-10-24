@@ -1,7 +1,7 @@
 # TASK-00006 — Проверяемые сквозные пользовательские маршруты SkillBot
 
 **Task ID:** `00006`  
-**Status:** `todo`  
+**Status:** `done`  
 **Assigned To:** Product Research Analyst  
 **Assigned By / Review:** Product Lead  
 **Date:** 2026-10-24  
@@ -56,6 +56,13 @@
 - кратким предложением, какие полные маршруты следует в дальнейшем проверять первыми, с обоснованием **внутри DEC-016**, без самовольного утверждения scope.
 
 **Не копировать** Product Vision в отчёт и не порождать набор дублирующих документов ради процесса.
+
+## Product Lead review — 2026-10-24
+
+**Decision:** ACCEPTED as analytical user-journey research; platform E2E NOT RUN.  
+**Current accepted result:** `work/task-6/RESULT-v1.md`.  
+**Verified full Dropbox report:** `/SkillBot/work/task-6/TASK_00006_END_TO_END_USER_JOURNEYS.md`.  
+**Scope:** A/B full journeys, C cross-cutting, 4 walkthroughs, T01–T14 transitions, AC01–AC24 proposed criteria, Q01–Q13 open platform-dependent questions. No MVP, first platform, architecture, stack, implementation, or experimental authorization approved. Main report and folder retained.
 
 ## Приёмка Product Lead
 
