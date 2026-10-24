@@ -113,3 +113,14 @@ Engineering Lead сохраняет полный `TASK_00008_EXPERIMENT_PLAN.md`
 **Критерии приёмки:** минимум лишних шагов, два интерфейса одного Free аккаунта, полный A/B путь и C, явные hypotheses vs observed, конкретный safe Skill и чеклист test evidence, no premature SaaS architecture/stack/MVP, исполнение NOT RUN.
 
 Основные отчёты и папка Dropbox остаются после закрытия. Исполнитель не меняет GitHub/статус самостоятельно. Новых агентов и параллельных задач не создавать.
+
+## Live experiment interim results — 2026-10-24
+
+**Founder subsequently authorized the controlled experiment**, and user-operated account actions were performed. The earlier “execution NOT RUN” entries above refer to the **planning-review stage**, not current experiment state.
+
+**Canonical short results:** [RESULT-v1.md](./RESULT-v1.md), accepted as a **partial documented observation**. Full detailed report `TASK_00008_EXPERIMENT_RESULTS_v1.md` generated as a downloadable Markdown artifact in Product Lead conversation; it has **not yet been saved to Dropbox**.
+
+**Observed:** verified own ZIP; Web on iPhone browser imported `skillbot-format-check`, showed `Loaded skill skillbot-format-check` and correct output; native iOS discovered same Skill and displayed `Навык загружен → skillbot-format-check` with correct output. Windows Desktop synced same account/chat and operator supplied successful loaded-Skill output in text. This is **one Claude account, three surfaces, not three AI providers**.
+
+**Still open:** public-source read-only mapping and actual A Discovery, negative/NO_SKILL_NEEDED path, measured C, baseline (if authorized), detailed account state reconciliation and final disposition of test Skill. **Do not close live experiment or claim product-level E2E validation solely from these positives.** Planning deliverable remains `done`; live experiment is `in_progress`. No authorized deletion or change to other Skills.
+
