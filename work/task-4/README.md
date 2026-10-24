@@ -1,7 +1,7 @@
 # Task 00004 — Competitive Differentiation
 
 **Task ID:** `00004`  
-**Status:** `todo`  
+**Status:** `done`  
 **Assigned To:** Market Intelligence Analyst  
 **Assigned By / Review:** Product Lead  
 **Source:** Founder approval to create three specialist tasks, 2026-10-24  
@@ -25,6 +25,11 @@
 
 ## Границы полномочий
 Это аналитическая задача, не разрешение самостоятельно утверждать MVP, первую платформу, архитектуру, бюджет или Product Vision. Не проводить интервью и не создавать новый общий исследовательский цикл. Сохранять равноправие сценариев A и B.
+
+## Review
+**Accepted:** Product Lead, 2026-10-24.  
+**Result:** `work/task-4/RESULT-v1.md`.  
+**Full report:** `/SkillBot/work/task-4/TASK-00004_COMPETITIVE_DIFFERENTIATION.md`.
 
 ## Handoff
 Сохранить полный результат в Dropbox `/SkillBot/work/task-4/` и сообщить точный путь и краткое резюме Founder для передачи Product Lead. Product Lead проводит review; после приёмки публикует стабильный `RESULT-v1.md` в этой папке GitHub. Не изменять статус самостоятельно.
