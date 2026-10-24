@@ -1,7 +1,7 @@
 # TASK-00008 — План контролируемой практической проверки SkillBot: Claude Free Web + iOS
 
 **Task ID:** `00008`  
-**Status:** `in_progress`  
+**Status:** `done`  
 **Assigned To:** Engineering Lead  
 **Independent Review:** Solution Architect (после подготовки Engineering Lead)  
 **Product Review / Coordination:** Product Lead  
@@ -94,6 +94,17 @@ Claude web и iOS — **используемые поверхности суще
 - **R7 reporting honesty:** distinguish completion of a controlled investigation from positive capability evidence; `BLOCKED/UNVERIFIED` can complete learning, but cannot become `FULL_E2E_PASS`. Separate per-surface A/B/C outcomes and untested source federation.
 
 **Handoff:** Engineering Lead saves a clearly named revised full plan in the **existing** Dropbox task-8 folder (leave original and independent review intact), submits exact path for Product Lead verification; Product Lead checks R1–R7 and obtains only any necessary focused architectural follow-up. Founder separately authorizes actual Claude account operations after review. **No test, ZIP upload, code execution, account setting changes, new tasks, agents, architecture, platform selection, MVP or SaaS development authorized by this correction request.**
+
+## Final Product Lead acceptance — 2026-10-24
+
+**TASK-00008 planning deliverable ACCEPTED; preparation complete (`done`). Execution is NOT authorized and ALL LIVE TESTS remain NOT RUN.**  
+
+**Accepted full v2:** Dropbox `/SkillBot/work/task-8/TASK_00008_EXPERIMENT_PLAN_v2_R1-R7.md` — Product Lead read and reviewed.  
+**Original and independent review retained:** `TASK_00008_EXPERIMENT_PLAN.md`, `TASK_00008_INDEPENDENT_ARCHITECTURE_REVIEW.md` in same Dropbox folder.  
+
+**R1–R7 reviewed:** bounded public source provenance exercise (not actual federation), A/B separate observations with explicit reused connection evidence, strict S5 invocation eligibility vs output, Founder-observed iOS baseline, distinct Free Web/Free iOS/paid Cowork exclusion, per-action consent and verified restoration, and separate investigation-completion vs capability-success status. All conditions fulfilled **as planning/evidence rules only**, none tested. Revised plan approved for Founder decision on whether to execute on the user's own Free account.
+
+**Reserved:** Founder explicitly approves any future test-account operations, capability toggle changes, fixture ZIP preparation/upload, safe chat runs, read-only public-source exercise and anonymized evidence capture. Founder approval to start has **not** yet been given. Product architecture/MVP/platform for launch remain unselected.
 
 ## Порядок и результат
 
