@@ -1,7 +1,7 @@
 # TASK-00008 — План контролируемой практической проверки SkillBot: Claude Free Web + iOS
 
 **Task ID:** `00008`  
-**Status:** `in_review`  
+**Status:** `in_progress`  
 **Assigned To:** Engineering Lead  
 **Independent Review:** Solution Architect (после подготовки Engineering Lead)  
 **Product Review / Coordination:** Product Lead  
@@ -76,6 +76,24 @@ Claude web и iOS — **используемые поверхности суще
 4. Ensure ordinary Claude Free iOS Chat is not conflated with paid Cowork, and future Web/iOS consent/security checks remain explicit.
 
 **Next handoff:** Solution Architect → Product Lead → Founder approval before actual account operations. Preserve full Dropbox report and folder. No authorization to execute experiments.
+
+## Product Lead — correction request after independent review (2026-10-24)
+
+**Status:** `in_progress` — Solution Architect review completed; `ACCEPT WITH REQUIRED CORRECTIONS`. Product Lead accepts this review and returns the existing Engineering Lead plan for targeted correction; **execution not authorized**.
+
+**Independent review (read in full):** Dropbox `/SkillBot/work/task-8/TASK_00008_INDEPENDENT_ARCHITECTURE_REVIEW.md`. **Existing plan:** `/SkillBot/work/task-8/TASK_00008_EXPERIMENT_PLAN.md`. Both full files must be preserved.
+
+**Engineering Lead — address all seven R1–R7 in the full independent review, without rebuilding the experiment:**
+
+- **R1 source boundary:** mark synthetic `skillbot-format-check` as a controlled fixture, NOT demonstrated real catalog discovery/federation; include one read-only publicly documented source identity/provenance mapping example without importing or executing third-party code. If reading the public source requires future authorization, label the step planned/not observed.
+- **R2 independent A/B:** make intent/selection/NOT_NEEDED A evidence distinct from known-artifact/inspection B evidence; explicitly attribute any reused connection/discovery step to the original run ID. Do not claim two independent installations.
+- **R3 S5 eligibility:** distinguish `TASK_OUTPUT_MATCHED`, `INVOCATION_SIGNAL_OBSERVED`, `ATTRIBUTION_CONFIDENCE`. Full S5 only for adequate platform-generated evidence of invocation of this exact custom Skill on the same surface/run; otherwise `PARTIAL/UNVERIFIED`. Baseline alone does not prove invocation. Adjust AC-05/AC-08 and final PASS definition.
+- **R4 iOS known baseline:** incorporate Founder-observed Claude Free iOS `Code execution and file creation` and the searchable `+` → `Skills` list with five observed entries `/deep-research`, `/google-workspace`, `/import-memory`, `/morning`, `/skill-creator`; source USER OBSERVED screenshot, not custom upload or invocation.
+- **R5 surface separation:** mark `CLAUDE_FREE_WEB_CHAT`, `CLAUDE_FREE_IOS_CHAT`, `CLAUDE_PAID_COWORK_EXCLUDED` distinctly in acceptance criteria and test log. No parity inference.
+- **R6 consent/security/restoration:** capture initial values/screenshots for changed settings/toggles, explicit Founder consent for each account mutation, exact fixture inventory, network/code-execution residual risk, STOP cases and reconciled final state. On failed restoration use `RESTORATION_BLOCKED / ESCALATE` rather than success; do not modify other Skills, accounts or settings.
+- **R7 reporting honesty:** distinguish completion of a controlled investigation from positive capability evidence; `BLOCKED/UNVERIFIED` can complete learning, but cannot become `FULL_E2E_PASS`. Separate per-surface A/B/C outcomes and untested source federation.
+
+**Handoff:** Engineering Lead saves a clearly named revised full plan in the **existing** Dropbox task-8 folder (leave original and independent review intact), submits exact path for Product Lead verification; Product Lead checks R1–R7 and obtains only any necessary focused architectural follow-up. Founder separately authorizes actual Claude account operations after review. **No test, ZIP upload, code execution, account setting changes, new tasks, agents, architecture, platform selection, MVP or SaaS development authorized by this correction request.**
 
 ## Порядок и результат
 
