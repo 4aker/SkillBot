@@ -12,7 +12,7 @@
 | ID | Период | Контекст / тема | Статус | Dropbox-оригинал | Канонические результаты |
 | --- | --- | --- | --- | --- | --- |
 | CONV-UNDATED-01 | 2026-10-23–25, точные границы не сверены | Исторический тематический указатель Founder ↔ Product Lead — концепт, A/B/C, адаптивность, MVP | `SESSION_LOG_ARCHIVED` | детали переработаны в CONV-20261025-03/04/05 | DEC-012, DEC-014, DEC-016–018; TASK-00009 |
-| CONV-UNDATED-02 | октябрь 2026 | Solution Architect — варианты архитектуры, нативный Claude-route, Adaptive Entry, Journey/State/Handoff | `SUMMARY_ONLY` | полный диалог не подтверждён | TASK-00005, TASK-00008, выводы в TASK-00009 |
+| CONV-UNDATED-02 | октябрь 2026 | Solution Architect — исторический тематический указатель | `SESSION_LOG_ARCHIVED` | CONV-20261025-07–13 | TASK-00005/08/09; DEC-016/017/018 |
 | CONV-UNDATED-03 | октябрь 2026 | Engineering Lead — исторический тематический указатель | `SESSION_LOG_ARCHIVED` | подробные записи CONV-20261025-14–19 | TASK-00005/08/09 |
 | CONV-UNDATED-04 | октябрь 2026 | Founder и продуктовые агенты — исследование потребностей, рыночная/продуктовая оценка | `AWAITING_EXPORT` | не сохранён | PRODUCT_DISCOVERY, PRODUCT_DISCOVERY_SYNTHESIS, PRODUCT_RESEARCH_PLAN |
 
@@ -117,3 +117,22 @@
 - **Реальная кнопка установки, разрешения, двойные запросы, тайм-ауты и неподтверждённые результаты:** CONV-19.
 
 **Результат интеграции:** внесены только навигация и инженерный контекст. GitHub Decision Log, TASK, функциональные требования и ранее записанные журналы не изменены.
+
+
+## Solution Architect — рабочие журналы CONV-07–13
+
+Все семь содержательных журналов прочитаны и физически проверены в Dropbox 25.10.2026. **Статус индекса: `SESSION_LOG_ARCHIVED`**. Внутренние служебные статусы файлов `SESSION_LOG_PREPARED` относятся ко времени подготовки до загрузки. Исторический `CONV-UNDATED-02` сохранён как тематический указатель. ID соответствует дате журналирования, не обязательно дате исходной дискуссии. Архитектурные рекомендации не считаются решениями Founder.
+
+| ID | Тема | Ключевые материалы | Проверенный Dropbox-файл | Связи |
+| --- | --- | --- | --- | --- |
+| CONV-20261025-07 | Роль и полномочия | Разделение ролей, Source of Truth, независимость Architect/Engineering Lead | `/SkillBot/conversations/CONV-20261025-07_SOLUTION_ARCHITECT_ROLE_AND_GOVERNANCE.md` | DEC-013/014/015; TASK-00005 |
+| CONV-20261025-08 | TASK-00005, варианты архитектуры | O1 guided, O2 shared capability, O3 local-first, O4 universal remote installer; риски и evidence | `/SkillBot/conversations/CONV-20261025-08_SOLUTION_ARCHITECT_TASK5_ARCHITECTURE_OPTIONS.md` | TASK-00005; DEC-012/014 |
+| CONV-20261025-09 | DEC-016, пересмотр подходов | Нативные механизмы как часть SkillBot; O1/O2 совместимы, критерий F6 отозван | `/SkillBot/conversations/CONV-20261025-09_SOLUTION_ARCHITECT_DEC016_REASSESSMENT.md` | DEC-016; TASK-00005 RESULT-v2 |
+| CONV-20261025-10 | TASK-00008, review плана | Условия безопасного Claude-эксперимента, коррекции R1–R7 и достоверность результатов | `/SkillBot/conversations/CONV-20261025-10_SOLUTION_ARCHITECT_TASK8_PLAN_REVIEW.md` | TASK-00008 |
+| CONV-20261025-11 | TASK-00008, усвоение результатов | Claude Web/iOS/Windows — один аккаунт; не подтверждены внешняя автоматизация и cross-vendor | `/SkillBot/conversations/CONV-20261025-11_SOLUTION_ARCHITECT_TASK8_RESULTS_ASSIMILATION.md` | TASK-00008 RESULT-v2 |
+| CONV-20261025-12 | Adaptive Entry, каналы | Web/PWA, Telegram, Desktop/Mobile; Channel-neutral Journey как логическое направление | `/SkillBot/conversations/CONV-20261025-12_SOLUTION_ARCHITECT_ADAPTIVE_ENTRY_CHANNELS.md` | TASK-00009; DEC-017 |
+| CONV-20261025-13 | Automation и handoff | Реальная установка, consent, Journey/State, capability-aware handoff, evidence, retries и несколько Skills | `/SkillBot/conversations/CONV-20261025-13_SOLUTION_ARCHITECT_CAPABILITY_HANDOFF.md` | TASK-00009; DEC-017/018 |
+
+**Тематический поиск:** роли и governance → 07; варианты O1–O4 → 08; DEC-016 и пересмотр F6 → 09; план Claude-эксперимента → 10; ограниченные результаты Claude → 11; сравнение Web/Telegram/native → 12; Journey, consent, installation, handoff и lifecycle → 13.
+
+**Границы:** это реконструкция доступного общения архитектора, не дословный экспорт. Изменён только индекс; DEC, TASK, исходные материалы и продуктовые требования не менялись.
