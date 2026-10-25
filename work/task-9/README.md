@@ -105,3 +105,30 @@ All reviewers must receive links to the eventual accepted decisions and each oth
 
 **Next Founder discussion:** initial entry channels (external and/or in-platform) and delivery sequencing without deleting either direction from long-term Product Vision. Do not preselect stack, infrastructure, Claude as first release target or a disposable prototype. Communicate finalized decisions and the eventual accepted result to **both** Solution Architect and Engineering Lead via canonical GitHub references.
 
+
+## Consolidated external-channel consultation — Product Lead review (2026-10-25)
+
+**Status:** recommendations received and reviewed, **PROPOSED FOR FOUNDER DECISION**, not approved architecture/stack.
+
+**Founder discussion context:** convenience comes first; users should be free to begin in an external entry channel, later choose another channel they prefer, without being forced into an internal SkillBot integration. The internal in-AI entry channel is an **optional convenience for returning users** and not a mandatory prerequisite. Channel continuity should reduce repetition, subject to platform permissions and actual accessible state.
+
+**Solution Architect consultation (Founder-provided handoff):**
+- Proposed principle **Adaptive Entry Experience**: one persistent user journey from intent/known Skill through permitted connection and observed use, regardless of entry channel; shared business rules/context/permission boundaries and channel-specific UX.
+- Preferred architectural **direction**, not approved design: **A2 Channel-neutral Journey Core**, initially exposed via a limited set of lightweight clients. A1 is a possible economical initial representation, A3 a possible later extension. No requirement for native clients at outset.
+- GitHub SHA context supplied by reviewer: Product Vision `589ab502`, DEC-016 `a054958f`, Architect role `a9fb1176`, TASK-00005 `40a2fc72`, TASK-00008 `319de199`.
+
+**Engineering Lead consultation (Founder-provided handoff):**
+- **WEB-CENTRIC DIRECTION — PROPOSED, NOT APPROVED**, using channel-independent journey logic.
+- Evaluated Web-centric against cross-platform-first (Flutter/React Native ecosystem). Web-centric has lower initial delivery/maintenance complexity and natural overlap with Telegram Mini App; cross-platform-first offers earlier native-client consistency but increases initial cost and premature platform work.
+- Caveat: reuse of domain logic/contracts does **not** make Web UI automatically portable to native Desktop/Mobile. OS-specific integrations and experience remain additional work.
+- Channel sequencing criterion: which interface minimizes steps/friction from user intent to verified Skill usage, factoring support cost and security.
+
+**Product Lead synthesis / recommended decision boundary:**
+1. **Approve as product principle (Founder pending):** Adaptive Entry Experience as an *option to change preferred entry channel*, with common task/Skill journey and honest preservation of user context where technically accessible/authorized. **No requirement that every channel offers identical UI/functionality or real-time sync**.
+2. **Choose as engineering direction for Architecture study (Founder pending):** **channel-neutral journey logic + Web-first external interface**, built as part of the final product; Telegram can be added as another channel; native Desktop/Mobile only if it decreases friction enough to justify its platform-specific costs. This is a recommendation, NOT a chosen framework/stack or full architecture.
+3. **Keep undecided:** Web vs PWA, whether Telegram is Bot/Mini App, desktop Electron/Tauri, mobile Flutter/React Native, backend language, data architecture, hosting, auth, release sequence and target AI platforms — all subjected to downstream Solution Architect proposal + Engineering Lead review + Founder approval.
+4. **Retain product A/B/C and DEC-016**, with internal in-AI SkillBot integration as optional later convenience, not required for basic use.
+5. **Feedback loop:** After Founder decision, Product Lead will publish accepted result and ensure both technical agents read it before architecture/implementation tasks. No agent may treat these recommendations as approved technical selection.
+
+**Source quality:** concise assessment text supplied directly by Founder from each agent; no independent full technical report path provided here. This section records each agent's stated recommendation, not invented cost numbers or implementation proofs.
+
