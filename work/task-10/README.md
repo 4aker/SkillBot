@@ -12,7 +12,7 @@
 ## 1. Обязательные исходные документы
 
 - [Functional BASE](../../project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md) — утверждённый Founder состав требований.
-- [Functional V1](../../project-docs/product/SKILLBOT_FUNCTIONAL_V1.md) — необязательный резерв идей, не roadmap.
+- [Functional V1](../../project-docs/functions-version/SKILLBOT_FUNCTIONAL_V1.md) — необязательный резерв идей, не roadmap.
 - [Product Vision](../../project-docs/product/PRODUCT_VISION.md).
 - [Decision Log](../../project-docs/product/SKILLBOT_DECISIONS_CLEAN.md), особенно DEC-012/016/017/018.
 - [TASK-00009](../task-9/README.md).
@@ -66,6 +66,6 @@
 
 ## 6. Статус
 
-**25.10.2026:** Founder передал задачу обоим специалистам. Прочитаны оба независимых отчёта из Dropbox: `TASK_00010_ENGINEERING_LEAD_BASE_REVIEW.md` и `TASK_00010_SOLUTION_ARCHITECT_INDEPENDENT_REVIEW.md`. Product Lead провёл сравнительное ревью; Founder одобрил все пять групп уточнений. Опубликована [BASE v1.1.0](../../project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md) без сокращения F1–F7; [V1](../../project-docs/product/SKILLBOT_FUNCTIONAL_V1.md) остаётся пулом идей без изменений.
+**25.10.2026:** Founder передал задачу обоим специалистам. Прочитаны оба независимых отчёта из Dropbox: `TASK_00010_ENGINEERING_LEAD_BASE_REVIEW.md` и `TASK_00010_SOLUTION_ARCHITECT_INDEPENDENT_REVIEW.md`. Product Lead провёл сравнительное ревью; Founder одобрил все пять групп уточнений. Опубликована [BASE v1.1.0](../../project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md) без сокращения F1–F7; [V1](../../project-docs/functions-version/SKILLBOT_FUNCTIONAL_V1.md) остаётся пулом идей без изменений.
 
 **Следующий шаг:** независимые специалисты знакомятся с заключениями друг друга и представляют замечания/разногласия, если они есть. Только после этого Product Lead проверяет необходимость дополнительных правок и готовит итоговый результат задачи. Ревью **не считается завершённым**, разработка и выбор стека не утверждены.
