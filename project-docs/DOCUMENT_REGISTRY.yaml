@@ -1,7 +1,7 @@
 # SkillBot document registry — canonical document inventory.
 # Canonical inventory of imported source documents; source wording is preserved.
 # Original document content and original status wording are preserved.
-registry_version: '0.4.1'
+registry_version: '0.5.0'
 registry_status: approved
 project: SkillBot
 repository: 4aker/SkillBot
@@ -172,36 +172,48 @@ documents:
   - document_id: SKILLBOT-FUNCTIONAL-BASE
     path: project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md
     source_filename: SKILLBOT_FUNCTIONAL_BASE.md
-    source_version: '1.1.0'
-    version: '1.1.0'
-    source_status: 'Founder-approved BASE v1.1.0, independently reviewed with targeted clarifications'
+    source_version: '1.0.0'
+    version: '1.0.0'
+    source_status: 'Founder-approved fixed functional requirements for first implementation; TASK-00010 clarifications incorporated'
     status: approved
     owner: Product Lead
     approved_by: Founder / Product Owner
-    approval_reference: 'Founder approvals in conversation, 2026-10-25; TASK-00009 and TASK-00010'
-    updated_at: '2026-10-25'
-    notes: 'Архитектурная и инженерная документальные оценки получены; конкретные интеграции, стек, roadmap не утверждены; peer exchange ожидается. Архив BASE v1.0.0 и v1.1.0 расположен в project-docs/functions-version/.'
+    approval_reference: 'Founder approved first BASE and TASK-00010 clarifications; corrected version semantics 2026-10-26'
+    updated_at: '2026-10-26'
+    notes: 'Base v1.0.0 is first implementation scope, NOT already implemented. Future BASE v1.1.0 contains only new approved features after prior release; no new baseline exists yet.'
+
+  - document_id: SKILLBOT-FUNCTIONAL-BASE-V1-0-0
+    path: project-docs/product/functions-version/SKILLBOT_FUNCTIONAL_BASE_v1.0.0.md
+    source_filename: SKILLBOT_FUNCTIONAL_BASE_v1.0.0.md
+    source_version: '1.0.0'
+    version: '1.0.0'
+    source_status: 'First approved functional BASE, immutable scope after TASK-00010 clarification'
+    status: approved
+    owner: Product Lead
+    approved_by: Founder / Product Owner
+    approval_reference: 'Founder clarified functional BASE semantics 2026-10-26'
+    updated_at: '2026-10-26'
 
   - document_id: SKILLBOT-FUNCTIONAL-V1
-    path: project-docs/functions-version/SKILLBOT_FUNCTIONAL_V1.md
+    path: project-docs/product/functions-version/SKILLBOT_FUNCTIONAL_V1.md
     source_filename: SKILLBOT_FUNCTIONAL_V1.md
     source_version: '1.0.0'
     version: '1.0.0'
-    source_status: 'Накопительный реестр необязательных идей, не release roadmap'
+    source_status: 'Optional candidate idea pool for future selection, deferral or exclusion'
     status: draft
     owner: Product Lead
     approved_by: null
-    approval_reference: 'Founder approved treatment of V1 as non-binding ideas pool, 2026-10-25'
-    updated_at: '2026-10-25'
+    approval_reference: 'Founder approved treatment of V1 as non-binding idea pool, 2026-10-26'
+    updated_at: '2026-10-26'
 
   - document_id: SKILLBOT-FUNCTIONAL-V2
-    path: project-docs/functions-version/SKILLBOT_FUNCTIONAL_V2.md
+    path: project-docs/product/functions-version/SKILLBOT_FUNCTIONAL_V2.md
     source_filename: SKILLBOT_FUNCTIONAL_V2.md
     source_version: '0.1.0'
     version: '0.1.0'
-    source_status: 'Резерв потенциальных функций, не release roadmap; GitHub Copilot отложен Founder'
+    source_status: 'Optional deferred idea pool; GitHub Copilot candidate, not future release promise'
     status: draft
     owner: Product Lead
     approved_by: null
-    approval_reference: 'Founder direction in product conversation, 2026-10-26: defer GitHub Copilot to V2 idea pool and allow V1 items to be selected, deferred, or excluded'
+    approval_reference: 'Founder deferred GitHub Copilot to V2 pool and defined selection rules, 2026-10-26'
     updated_at: '2026-10-26'
