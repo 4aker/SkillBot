@@ -1,7 +1,7 @@
 # SkillBot document registry — canonical document inventory.
 # Canonical inventory of imported source documents; source wording is preserved.
 # Original document content and original status wording are preserved.
-registry_version: '0.2.0'
+registry_version: '0.3.0'
 registry_status: approved
 project: SkillBot
 repository: 4aker/SkillBot
@@ -168,3 +168,28 @@ documents:
     approved_by: Founder / Product Owner
     approval_reference: 'DEC-015; Founder direction to proceed in project conversation, 2026-10-24'
     updated_at: '2026-10-24'
+
+  - document_id: SKILLBOT-FUNCTIONAL-BASE
+    path: project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md
+    source_filename: SKILLBOT_FUNCTIONAL_BASE.md
+    source_version: '1.0.0'
+    version: '1.0.0'
+    source_status: 'Founder-approved functional scope; pending technical reviews'
+    status: approved
+    owner: Product Lead
+    approved_by: Founder / Product Owner
+    approval_reference: 'Founder direct approval in conversation, 2026-10-25; TASK-00009'
+    updated_at: '2026-10-25'
+    notes: 'Продуктовая модель утверждена; архитектура и инженерная осуществимость не утверждены.'
+
+  - document_id: SKILLBOT-FUNCTIONAL-V1
+    path: project-docs/product/SKILLBOT_FUNCTIONAL_V1.md
+    source_filename: SKILLBOT_FUNCTIONAL_V1.md
+    source_version: '1.0.0'
+    version: '1.0.0'
+    source_status: 'Накопительный реестр необязательных идей, не release roadmap'
+    status: draft
+    owner: Product Lead
+    approved_by: null
+    approval_reference: 'Founder approved treatment of V1 as non-binding ideas pool, 2026-10-25'
+    updated_at: '2026-10-25'
