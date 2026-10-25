@@ -1,7 +1,7 @@
 # SkillBot document registry — canonical document inventory.
 # Canonical inventory of imported source documents; source wording is preserved.
 # Original document content and original status wording are preserved.
-registry_version: '0.4.0'
+registry_version: '0.4.1'
 registry_status: approved
 project: SkillBot
 repository: 4aker/SkillBot
@@ -193,3 +193,15 @@ documents:
     approved_by: null
     approval_reference: 'Founder approved treatment of V1 as non-binding ideas pool, 2026-10-25'
     updated_at: '2026-10-25'
+
+  - document_id: SKILLBOT-FUNCTIONAL-V2
+    path: project-docs/functions-version/SKILLBOT_FUNCTIONAL_V2.md
+    source_filename: SKILLBOT_FUNCTIONAL_V2.md
+    source_version: '0.1.0'
+    version: '0.1.0'
+    source_status: 'Резерв потенциальных функций, не release roadmap; GitHub Copilot отложен Founder'
+    status: draft
+    owner: Product Lead
+    approved_by: null
+    approval_reference: 'Founder direction in product conversation, 2026-10-26: defer GitHub Copilot to V2 idea pool and allow V1 items to be selected, deferred, or excluded'
+    updated_at: '2026-10-26'
