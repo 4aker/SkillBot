@@ -1,7 +1,7 @@
 # TASK-00010 — Независимое ревью функциональной модели SkillBot BASE
 
 **ID:** `00010`  
-**Статус:** `done` — независимые и взаимные заключения приняты Product Lead; BASE v1.1.0 утверждена Founder, новая правка не требуется  
+**Статус:** `done` — независимые и взаимные заключения приняты Product Lead; BASE v1.0.0 утверждена Founder, новая правка не требуется  
 **Заказчик:** Founder / Product Owner  
 **Координатор:** Product Lead  
 **Исполнители:** Solution Architect и Engineering Lead (**независимо**, без предварительного взаимного влияния)  
@@ -12,7 +12,7 @@
 ## 1. Обязательные исходные документы
 
 - [Functional BASE](../../project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md) — утверждённый Founder состав требований.
-- [Functional V1](../../project-docs/functions-version/SKILLBOT_FUNCTIONAL_V1.md) — необязательный резерв идей, не roadmap.
+- [Functional V1](../../project-docs/product/functions-version/SKILLBOT_FUNCTIONAL_V1.md) — необязательный резерв идей, не roadmap.
 - [Product Vision](../../project-docs/product/PRODUCT_VISION.md).
 - [Decision Log](../../project-docs/product/SKILLBOT_DECISIONS_CLEAN.md), особенно DEC-012/016/017/018.
 - [TASK-00009](../task-9/README.md).
@@ -66,6 +66,11 @@
 
 ## 6. Статус
 
-**25.10.2026:** Founder передал задачу обоим специалистам. Прочитаны оба независимых отчёта из Dropbox: `TASK_00010_ENGINEERING_LEAD_BASE_REVIEW.md` и `TASK_00010_SOLUTION_ARCHITECT_INDEPENDENT_REVIEW.md`. Product Lead провёл сравнительное ревью; Founder одобрил все пять групп уточнений. Опубликована [BASE v1.1.0](../../project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md) без сокращения F1–F7; [V1](../../project-docs/functions-version/SKILLBOT_FUNCTIONAL_V1.md) остаётся пулом идей без изменений.
+**25.10.2026:** Founder передал задачу обоим специалистам. Прочитаны оба независимых отчёта из Dropbox: `TASK_00010_ENGINEERING_LEAD_BASE_REVIEW.md` и `TASK_00010_SOLUTION_ARCHITECT_INDEPENDENT_REVIEW.md`. Product Lead провёл сравнительное ревью; Founder одобрил все пять групп уточнений. Опубликована [BASE v1.0.0](../../project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md) без сокращения F1–F7; [V1](../../project-docs/product/functions-version/SKILLBOT_FUNCTIONAL_V1.md) остаётся пулом идей без изменений.
 
-**Завершение (25.10.2026):** оба независимых специалиста выполнили взаимное ревью на основании BASE v1.1.0. Их итог: **нет существенных неразрешённых разногласий**, дополнительных корректировок BASE/V1 не требуется. Product Lead проверил оба Dropbox-отчёта и опубликовал [принятый итог RESULT-v1.md](./RESULT-v1.md). Четыре отчёта и Working Space в Dropbox сохраняются. Документальное ревью завершено; реальные vendor capabilities, архитектура, разработка, стек и Roadmap **не утверждены**.
+**Завершение (25.10.2026):** оба независимых специалиста выполнили взаимное ревью на основании BASE v1.0.0. Их итог: **нет существенных неразрешённых разногласий**, дополнительных корректировок BASE/V1 не требуется. Product Lead проверил оба Dropbox-отчёта и опубликовал [принятый итог RESULT-v1.md](./RESULT-v1.md). Четыре отчёта и Working Space в Dropbox сохраняются. Документальное ревью завершено; реальные vendor capabilities, архитектура, разработка, стек и Roadmap **не утверждены**.
+
+
+### Уточнение нумерации Founder (26.10.2026)
+
+Упоминания BASE v1.1.0 в исходных отчётах агентов — **историческая ошибочная нумерация** одобренных уточнений первой базы. Эти уточнения входят в **BASE v1.0.0** до реализации первой версии продукта. Ни одна новая функция из V1 не выбрана для второй продуктовой версии; документ будущей BASE v1.1.0 **не создан**. Исходные отчёты не переписываются, чтобы сохранить доказательный контекст. Актуальные функциональные файлы находятся в `project-docs/product/functions-version/` и `/SkillBot/product/functions-version/`.
