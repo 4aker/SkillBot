@@ -1,7 +1,7 @@
 # TASK-00012 — Проверка источников и разрешённых маршрутов подключения Skills
 
 **ID:** `00012`  
-**Статус:** `todo` — направления и ограниченный scope утверждены Founder; выполнение через отдельные чаты специалистов  
+**Статус:** `review` — три полных отчёта получены и проверены Product Lead; live tests не проводились; ожидается обсуждение с Founder  
 **Заказчик:** Founder / Product Owner  
 **Координатор:** Product Lead  
 **Исполнители:** Technical Feasibility Analyst (G1/G2/G5), Solution Architect (маршруты Claude Web и Claude Code), Engineering Lead (контроль безопасных технических проверок и evidence)  
@@ -74,3 +74,17 @@ Founder сохраняет право принимать окончательн�
 - Оригинальные полные отчёты, сравнительные матрицы и proof plans остаются в `/SkillBot/work/task-12/`; Product Lead проверяет фактическую доступность.
 - По результатам Product Lead готовит обсуждение с Founder, затем компактный `work/task-12/RESULT-v1.md`, если решения и evidence достаточны; статус `done` не означает выполненные live tests, если они отдельно не проводились.
 - Никаких изменений `BASE`, V1/V2, архитектуры, roadmap и продуктов без нового решения Founder.
+
+
+## 6. Product Lead review (26.10.2026)
+
+Проверено фактическое существование и прочитаны три полных Dropbox-отчёта:
+- `/SkillBot/work/task-12/TASK_00012_SOURCE_RIGHTS_AND_PROVENANCE.md` — G1/G2/G5, Technical Feasibility Analyst;
+- `/SkillBot/work/task-12/TASK_00012_CLAUDE_WEB_JOURNEY.md` — G4/G6, Solution Architect;
+- `/SkillBot/work/task-12/TASK_00012_CLAUDE_CODE_TECHNICAL_PROOF.md` — G3, Engineering Lead.
+
+Все отчёты содержат `CONTEXT_REFRESH_COMPLETE`, версии и SHA, и согласованную границу `DOC-VERIFIED / NOT EXECUTED`. Существенных противоречий между результатами не выявлено.
+
+**Главные выводы:** текущие коммерческие права на многоарендный SaaS для SkillsMP требуют письменного уточнения; Skills.sh API документирует Vercel OIDC, допуск независимого SaaS не доказан; TFA подтвердил read-only происхождение и Apache-2.0 `anthropics/skills/skills/discernment-nudge/SKILL.md` на уровне конкретного Git blob, но не испытал его безопасность/исполнение; Claude Platform workspace API нельзя приравнивать к consumer claude.ai write; Claude Web ZIP import и Claude Code local project-scoped Skill документированы, но тесты отсутствуют.
+
+**Рекомендация Product Lead для обсуждения:** сначала ограниченный Claude Web user journey proof для одного разрешённого образца с native upload/read-back и честным пользовательским подтверждением; отдельно локальный Claude Code project-scoped discovery proof; параллельно подготовленные вопросы к операторам каталогов. Любые обращения к операторам, account writes, действия с тестовым устройством, платные операции и конкретные live tests — только после отдельного согласования scope Founder. Следующий шаг — Founder discussion, после чего зафиксировать результат в `RESULT-v1.md`; исследовательскую задачу до решения оставить в `review`.
