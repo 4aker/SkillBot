@@ -1,7 +1,7 @@
 # TASK-00013 — Архитектурно-инженерная оценка первой реализации SkillBot BASE v1.0.0
 
 **Task ID:** `00013`  
-**Статус:** `todo` — задача сформулирована, выполнение требует адресного handoff специалистам  
+**Статус:** `review` — два независимых отчёта и два взаимных cross-review получены и проверены Product Lead; ожидается Founder decision по support matrix и evidence acceptance  
 **Заказчик:** Founder / Product Owner  
 **Координатор и продуктовая приёмка:** Product Lead  
 **Исполнители:** Solution Architect (независимое архитектурное заключение), Engineering Lead (независимое инженерное заключение и cross-review)  
@@ -50,3 +50,18 @@ Handoff: изученные документы+SHA, предмет и грани
 ## 8. Критерии завершения и следующий gate
 
 TASK-00013 готова к продуктовому review при наличии двух независимых полных оценок, взаимного cross-review и decision-ready сравнительной таблицы для Founder. **Само создание задачи не запускает работу отдельных агентных чатов автоматически.** Следующее действие Product Lead — адресно передать задачу Solution Architect и Engineering Lead через доступные каналы, убедиться в реальном получении контекста. Статус `todo` до handoff/начала исполнения. TASK-00009 остаётся `in_progress` до согласования границ первой поставки, достаточных для закрытия задачи.
+
+
+## 9. Product Lead Review — 28.10.2026
+
+Проверены полные Dropbox-документы в `/SkillBot/work/task-13/`:
+- `TASK_00013_SOLUTION_ARCHITECT_ASSESSMENT.md` — independent assessment.
+- `TASK_00013_ENGINEERING_LEAD_ASSESSMENT.md` — independent assessment.
+- `TASK_00013_SOLUTION_ARCHITECT_CROSS_REVIEW.md` — review Engineering Lead.
+- `TASK_00013_ENGINEERING_LEAD_CROSS_REVIEW.md` — review Solution Architect.
+
+**Вердикт:** оба независимых отчёта и оба cross-review содержательно пригодны для обсуждения Founder. Существенных фундаментальных разногласий по BASE v1.0.0 F1–F7, A/B/C, Web-first, native permission model, guest/Workspace и truthful evidence нет. Различие исходных Option C разрешено как **два разных target:** (1) Claude Platform API workspace и (2) ChatGPT workspace Skills; рядом рассматриваются Claude consumer Web и Claude Code local. Это не четыре автоматически эквивалентных пути.
+
+**Приоритетные продуктовые/приёмочные риски:** (M1) guided Claude Web handoff нельзя принять за доказанную установку без достаточного платформенного evidence для конкретного Skill и target; (M2) поиск из нескольких реально разрешённых источников, лицензии отдельных Skills и права на package redistribution должны быть практически обеспечены до production. Часть подтверждений может выполняться в рамках санкционированной разработки, без новой серии несвязанных live experiments.
+
+**Рекомендация Product Lead для Founder discussion:** Claude consumer Web — условный предпочтительный user-first кандидат, Claude Code — локальная альтернатива; Claude Platform API workspace и ChatGPT workspace оцениваются как отличающиеся пользовательские сегменты. Не утверждать production target/source/stack без решения Founder. Согласовать целевой сегмент первой support matrix и минимально допустимый тип evidence для заявления «подключён», затем по результату сформировать принятый `RESULT-v1.md` и завершить TASK-00009/00013 по установленному workflow. Это review, не решение Founder. Архитектура, стек, бюджет, срок и начало разработки не утверждены. Полные отчёты в Dropbox сохраняются.
