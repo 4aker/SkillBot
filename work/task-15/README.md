@@ -115,3 +115,32 @@ Founder explicitly agreed to proceed with two **independent documentary reviews*
 - **Engineering Lead:** implementation readiness and dependency slices, repo bootstrap, data/API/contracts, mocked A/B journeys, tests/CI/security, estimates/risks, DoD. Verdict `READY / READY WITH CHANGES / NOT READY`. Output: `/SkillBot/work/task-15/TASK_00015_ENGINEERING_LEAD_S0_REVIEW.md`.
 
 Both must read actual required sources, remain independent until reporting, preserve DEC-019 and BASE v1.0.0 and avoid code, deployments, paid infrastructure, vendor operations and automatic Next.js reconsideration. Product Lead reconciles both before presenting a Founder approval gate for implementation. **Status remains `draft`; this handoff is a review authorization only.**
+
+## 10. Product Lead reconciliation of independent reviews (2026-10-28)
+
+**Both reviews received and read in full:**
+- Solution Architect `/SkillBot/work/task-15/TASK_00015_SOLUTION_ARCHITECT_S0_REVIEW.md` — `ACCEPT WITH CHANGES`.
+- Engineering Lead `/SkillBot/work/task-15/TASK_00015_ENGINEERING_LEAD_S0_REVIEW.md` — `READY WITH CHANGES`.
+
+**Disposition:** accept both focused reviews, update the S0 acceptance specification with the following binding design constraints. These technical clarifications do **not** authorize implementation. DEC-019 remains fixed; BASE v1.0.0 unchanged.
+
+### Mandatory S0 contract corrections (resolves Architect B-01–B-03)
+1. **Guest identity and ownership:** opaque high-entropy guest token only via HttpOnly cookie, Secure when HTTPS (explicit local-dev exception), appropriate SameSite, server-side stored token digest, expiration/rotation/revocation and CSRF/Origin controls for mutations; explicit authenticated server-side ownership guard on every private Journey, Consent, Attempt, Evidence read/write/status poll. Journey IDs, IP, UA, URL links are not authorization.
+2. **Consent and evidence:** store scoped test consent with principal, immutable synthetic Skill origin/version, target product/surface, method, actor=MOCK, action, grant time, expiry, policy version; attempt scope must match the consent and owner, altered selection invalidates consent. Operation state and evidence signals are separate. Synthetic adapter cannot generate verified platform acceptance, discovery, installation, invocation, or user-visible `INSTALLED`; `UNVERIFIED` is evidence/UI qualification, not automatically an operation state.
+3. **Idempotency/outbox atomicity:** same PostgreSQL transaction creates attempt and outbox event with uniquely scoped (owner, action, idempotency key) and immutable request fingerprint. Same key/same payload returns the same attempt; key with different payload returns HTTP 409. Worker claims jobs atomically with bounded lease/retry; simulated ambiguous effect remains UNKNOWN without blind external redispatch. Do not assert exactly-once third-party semantics.
+
+### Additional acceptance details and scope resolution
+- **A and B fixtures:** common immutable `SelectedSkillRef` with synthetic ID/version and `fixture=true`; B URL is inert text only, never fetched; no ZIP parsing, external source or vendor calls in S0.
+- **Restore vs one-time handle:** **S0 uses same-device cookie-backed restore** plus authorized server-side journey GET. Remove mandatory single-use resume-handle/replay test from S0 DoD where it presupposes an unbuilt handle. Instead test expired/revoked sessions, copied journey IDs, owner isolation and repeated operation submission. Explicit one-time resume tickets/cross-device bearer transfer remain deferred. Do not claim testing replay for a non-existent token feature.
+- **Worker:** retain minimal real local DB-backed lease/outbox mock runner with deterministic `CRASH_AFTER_MOCK_EFFECT_BEFORE_ACK` fault injection and no duplicate *logical* recorded effect on recovery; no external write/complex integration engine.
+- **Web/backend boundary:** React UI consumes runtime-validated `/api/v1` contracts; Nest/domain own all decisions. Guest data never shared-cacheable; contract tests for future non-Web clients, no Desktop binary.
+- **Security and quality:** CSRF/CORS/cookie configuration, negative cross-guest enumeration and consent expiry/version mismatch, concurrent same-key 20-request test, 409 changed payload, worker restart, no fake verified evidence, migration up/down and full CI/E2E remain required.
+- **Local-only fixtures:** ephemeral configurable test session/consent TTLs; no production retention/geography policy implied, no real user uploads or accounts. No paid services or production deploy.
+- **Exact libraries:** package manager, ORM/migrations, API validator and DTO generator are routine engineering selections after authorization and do not require new Founder technology decision unless they contradict DEC-019.
+
+### Engineering sequence and effort
+Engineering Lead recommends S0-A through S0-H: (A) bootstrap (2–4 engineer-days), (B) contracts/migrations (2–4), (C) guest/session/ownership (3–5), (D) mock A/B fixture flow (2–4), (E) scoped consent and evidence (3–5), (F) transactional outbox/worker/idempotency (4–7), (G) status/restore (2–4), (H) tests/CI/handoff (3–5). **Total 21–36 engineer-days** before contingency; illustrative reserve 15–25% gives **~24–45 engineer-days**. Not calendar duration, quote, or authorized budget. Replaces old Next-oriented S0 estimate, not additive to it.
+
+**Product Lead review verdict: `READY FOR FOUNDER S0 EXECUTION GATE`** after these explicit contract corrections; no further stack research or broad architecture round necessary.
+
+**Outstanding immediate gate:** Founder explicit permission for **local-only S0 coding**, allowed Git branch/write ownership and no-cost resource envelope. Until that permission: this task remains `draft`, and no code, branch, vendor action, paid infra or deployment is authorized. Target, two source rights, vendor evidence grade, Desktop release and production region/hosting/retention are later gates and do not block synthetic local S0.
