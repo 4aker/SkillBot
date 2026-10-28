@@ -1,7 +1,7 @@
 # TASK-00014 — Technical Implementation Plan for SkillBot BASE v1.0.0
 
 **ID:** `00014`  
-**Status:** `todo` — technical planning handoff prepared; no engineering work automatically started  
+**Status:** `review` — Architect and Engineering Lead reports received and Product Lead reviewed; awaiting Founder material decisions  
 **Requested by:** Founder / Product Owner  
 **Coordinated by:** Product Lead  
 **Technical owners:** Solution Architect (architecture and options); Engineering Lead (implementation plan and engineering execution strategy)  
@@ -80,3 +80,16 @@ Product Lead evaluates findings with Solution Architect and Engineering Lead, re
 6. Zoo Code deferred: no current experiments, tooling replacement or mandatory SDK; compare only if specific implementation-stage candidate is defensible.
 
 Next: Engineering Lead receives TASK-00014 README + Architect main report + Zoo Code annex and produces `/SkillBot/work/task-14/TASK_00014_ENGINEERING_LEAD_IMPLEMENTATION_PLAN.md`. Do not mark TASK-00014 done pending engineering and Founder material decisions.
+
+
+## 10. Product Lead review of Engineering Lead plan (2026-10-28)
+
+**Received and fully reviewed** `/SkillBot/work/task-14/TASK_00014_ENGINEERING_LEAD_IMPLEMENTATION_PLAN.md` against Solution Architect main report and Zoo Code annex.
+
+**Disposition:** ACCEPTED FOR FOUNDER MATERIAL DECISIONS, not approved stack/target/source/budget or implementation authorization. Both agents completed requested documentary planning deliverables. No fundamental design conflict. Product Lead recommends Engineering Lead's **strictly modular Next.js full-stack + TypeScript + PostgreSQL + durable worker/outbox + genuinely isolated read-only ZIP/URL inspection** as lean initial architecture over a separate NestJS API. Keep framework-independent application/domain ports and re-evaluate API extraction only with demonstrated need.
+
+**Delivery decomposition:** engineer proposed S0–S8, preserving complete BASE F1–F7. First executable task proposal S0: guest A/B journey with persisted ownership, consent/evidence contracts, mock routes/native handoff, safe resume/idempotency, authorization negatives, DB migrations and CI; NO external vendor write. Estimated 120–242 engineer-days before 20–35% reserve, or 144–327 engineer-days scenario with reserve; planning-only estimates, not schedule or budget authorization.
+
+**Material unresolved:** first actual allowed target+evidence threshold; two legitimately accessible distinct source strategies and per-Skill packaging rights; hosting region/retention/auth/privacy; cost/spend/security release thresholds. These need not all block starting a narrowly scoped mocked S0 once Founder approves architecture/stack and acceptable zero-vendor-write implementation envelope. Never claim production installation from a prepared package, click or self-report. Zoo Code experiments remain deferred.
+
+**Next:** Founder decision on lean architecture/stack (and initial limited dev/infra envelope) -> Product Lead creates scoped S0 implementation task -> Engineering Lead executes per controlled workflow. Target/source/evidence decisions can be pursued as implementation-specific gated milestones before live integration; no additional general research loop. TASK-00014 remains `review` pending Founder material acceptance/compact result.
