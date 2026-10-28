@@ -1,7 +1,7 @@
 # TASK-00015 — S0 Foundation: First Executable SkillBot Vertical
 
 **ID:** `00015`  
-**Status:** `draft` — Product Lead specification; technical review pending; **NO IMPLEMENTATION AUTHORIZED**  
+**Status:** `approved_for_implementation` — Founder approved controlled local-only S0 coding; implementation not yet evidenced  
 **Requested by:** Founder / Product Owner — "давай S0" (2026-10-28)  
 **Coordinator:** Product Lead  
 **Reviewers:** Solution Architect (architecture/trust boundaries), Engineering Lead (delivery, effort, testing)  
@@ -144,3 +144,19 @@ Engineering Lead recommends S0-A through S0-H: (A) bootstrap (2–4 engineer-day
 **Product Lead review verdict: `READY FOR FOUNDER S0 EXECUTION GATE`** after these explicit contract corrections; no further stack research or broad architecture round necessary.
 
 **Outstanding immediate gate:** Founder explicit permission for **local-only S0 coding**, allowed Git branch/write ownership and no-cost resource envelope. Until that permission: this task remains `draft`, and no code, branch, vendor action, paid infra or deployment is authorized. Target, two source rights, vendor evidence grade, Desktop release and production region/hosting/retention are later gates and do not block synthetic local S0.
+
+
+## 11. Founder S0 execution approval and cross-device sequencing (2026-10-28)
+
+**Founder approved** the S0 local-only implementation boundaries proposed by Product Lead: DEC-019 React/Vite+NestJS+PostgreSQL; separate Git branch; Engineering Lead-directed AI-agent implementation; local/no-cost tooling; no production deploy, paid services or live vendor/Skills account writes; review/acceptance against S0 DoD. This is permission to begin controlled S0 coding within these boundaries, **not** a claim that coding has started or been completed. Assign implementing agent and repository branch through Engineering Lead; use ordinary review/merge controls. Status becomes `approved_for_implementation` (implementation not yet evidenced).
+
+**Agentic delivery planning correction:** the historical estimate of 21–36 engineer-days (plus reserve) from Engineering Lead remains as attributed context only, **not** a delivery calendar, owner time allocation, budget or success metric. Progress is assessed by verifiable S0-A…H artifacts, automated and independent review gates, recorded AI/tool/CI spend where applicable, rework and blockers. No invented agent duration or expenditure prediction.
+
+**Founder concern — cross-device continuation cannot be deferred indefinitely:**
+- In S0 implement same-device refresh/return using secure guest session and server-side owned Journey; do NOT introduce a premature transfer token/privilege bridge.
+- In S0 reserve channel-neutral `SelectedSkillRef` + Journey reference/intent and API/actor boundaries, so handoff can be introduced without rewriting business state.
+- **Cross-device handoff is a mandatory dependency before the first real workflow that requires continuing from Web on a different client (e.g. Web → Desktop)**; scope it into the earliest such client/integration slice, rather than as an unspecified "later" feature. It is not automatically required for S1 discovery-only or a fully Web-native S4 route.
+- Two candidate forms from TASK-00014 remain design inputs, **not yet approved policy**: synchronous short code requiring source-device confirmation, or asynchronous high-entropy one-time link redeemable after the source device is gone. Both carry only one public Skill identity + nonsecret intent, never vendor credentials, cookies, prior consent, guest history or files; destination requires fresh authorization/consent. No approved TTL, device-linking or account merge assumptions. Before coding real transfer, Founder approves the specific mode/expiration/abuse-prevention scope and its target workflow; test expiry, replay, prefetch, claim ownership and privacy.
+- Product Lead must add an explicit handoff dependency/gate to the relevant later task (likely the first Web→Desktop integration), not silently remove it from BASE or wait until post-release.
+
+**Immediate next action:** Engineering Lead may prepare the implementation branch and agent task breakdown for S0; execution proceeds only inside authorized local boundary, with separate review and QA. No S1–S8 live work authorized by this approval.
