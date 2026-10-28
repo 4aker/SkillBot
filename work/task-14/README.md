@@ -63,3 +63,20 @@ Founder decided **not to run Zoo Code experiments now**, including using Zoo Cod
 When an actual F3/F4/F5 component enters approved implementation, Engineering Lead may scope a **controlled, comparable proof** if Architect identifies a *specific* reusable Zoo Code mechanism with plausible value: (A) a bounded implementation using the justified Zoo Code component/pattern where technically viable and license-checked; (B) a small SkillBot-native implementation of the same contract. Compare identical use cases and acceptance tests, security, integration/maintenance cost, correctness, dependency surface and permitted deployment context. If the Zoo Code option is not independently separable, not lawful, or not technically viable, do **not** fabricate a direct-code comparison; explain this and compare an adapted pattern against native implementation only when informative. No automatic two full production versions, no new experiment until the relevant implementation stage and applicable approval.
 
 Product Lead evaluates findings with Solution Architect and Engineering Lead, recommends a solution; Founder decides material architectural or budget changes. Do not change BASE v1.0.0, approved scope, or announce adoption before results.
+
+
+## 9. Product Lead review of main Solution Architect report (2026-10-28)
+
+**Received and fully read:** `/SkillBot/work/task-14/TASK_00014_SOLUTION_ARCHITECT_TECHNICAL_ARCHITECTURE.md`, main solution-architecture proposal dated 2026-10-28; Zoo Code annex remains separate and preserved.
+
+**Decision:** ACCEPT FOR ENGINEERING REVIEW, **not** Founder approval of proposed stack, first target, sources, deployment or budgets. The architecture covers F1–F7, recommends Web-first TypeScript modular monolith, PostgreSQL transactional operation/evidence records, bounded worker and isolated read-only ZIP/URL inspection, vendor/source adapters, explicit consent and honest evidence qualification. No implementation or first-route proof is claimed.
+
+**Engineering Lead focus before Founder decision:**
+1. Challenge Next.js + separate NestJS against a simpler strictly modular Next.js full-stack alternative; quantify maintenance/deployment and worker implications.
+2. Preserve actual isolation for untrusted content; right-size sandbox/worker, egress policy, resource controls and expense.
+3. Deliver implementable vertical slices for full F1–F7 and a first gated end-to-end customer path; identify earliest useful engineering proof rather than additional generic feasibility reports.
+4. Treat real permissible ≥2 Skills sources, per-artifact packaging rights, vendor target/surface/entitlement and installation evidence as critical release gates; avoid assuming Claude consumer native handoff constitutes independently confirmed install.
+5. Provide concrete source/target decision options, quantified assumptions/relative effort, security/QA/observability and go/no-go checks, with Founder approval reserved for major architecture/stack/platform/budget choices.
+6. Zoo Code deferred: no current experiments, tooling replacement or mandatory SDK; compare only if specific implementation-stage candidate is defensible.
+
+Next: Engineering Lead receives TASK-00014 README + Architect main report + Zoo Code annex and produces `/SkillBot/work/task-14/TASK_00014_ENGINEERING_LEAD_IMPLEMENTATION_PLAN.md`. Do not mark TASK-00014 done pending engineering and Founder material decisions.
