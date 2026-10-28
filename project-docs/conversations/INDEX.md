@@ -169,3 +169,14 @@ Founder уточнил, что `BASE v1.0.0` — первый утверждён
 - **Темы:** transition research→implementation, независимая критическая роль Product Lead; TASK-00013 closed; TASK-00014 Architect+Engineering review, Next.js modular monolith (предложение), Zoo Code design patterns и запрет текущих экспериментов; собственный допустимый metadata index без marketplace; Web search, разрешённые cloud routes, Desktop standalone с Claude Code/Codex, будущий Telegram Mini App; Guest/Account, одноразовый Continue on Another Device, единый Backend с ограниченным local executor, first-run без анкеты, критические права/evidence.
 - **Статусы:** предложенная многоканальная концепция **не** является утверждённой новой BASE/архитектурой/roadmap. TASK-00014 остаётся `review`; утверждённые прежние F1–F7 сохранены. TASK-00015 не создана. `work/task-14/README.md` §11 — запрос узкого Architecture Delta Review, ожидается Architect annex, затем Engineering Lead delta.
 - **Связи:** TASK-00009/13/14; DEC-012/016/017/018; CONV-20261026-21; `project-docs/conversations/CONVERSATION_ARCHIVE_PROTOCOL.md` v2.0.
+
+
+## CONV-20261028-23 — Утверждение B1 (DEC-019) и подготовка S0 (28.10.2026)
+
+- **Тип / статус:** `SESSION_LOG_ARCHIVED` — подробный смысловой журнал, Dropbox-файл загружен и содержимое проверено чтением; не дословная стенограмма.
+- **Участники:** Founder ↔ Product Lead, с независимыми отчётами Solution Architect и Engineering Lead.
+- **Dropbox:** `/SkillBot/conversations/CONV-20261028-23_FOUNDER_PRODUCT_LEAD_STACK_DECISION_AND_S0.md`; [журнал](https://www.dropbox.com/scl/fi/q2ywypiwsndqrj0c6m3rg); file ID `id:8W9EsYZcSh4AAAAAAAAAXg`.
+- **Темы:** варианты Laravel/Django/NestJS; A Next Full-stack / B1 React-Vite+Nest / B2 Next+Nest; объяснение SEO, CSR/SSR/SSG; карточки Skills сейчас и полные публичные страницы позже; независимые архитектурные и инженерные оценки; React Router Framework Mode с prerender/SSR без обязательной миграции на Next; учебные ресурсы JavaScript Mastery; конкретная граница S0, mock A/B, consent/evidence, guest isolation, API/worker/CI.
+- **Утверждено:** **DEC-019** — React/Vite + NestJS + TypeScript + PostgreSQL как базовый долговременный стек, без планового перехода на Next.js. BASE v1.0.0 F1–F7 неизменна.
+- **Открыто:** TASK-00014 `review`; production источники/target/evidence, инфра/бюджет/retention, Desktop scope, transfer policy; S0 логически поддержан, но TASK-00015 не создана и реализация не разрешена.
+- **Связи:** [Decision Log](../product/SKILLBOT_DECISIONS_CLEAN.md) DEC-019, [TASK-00014](../../work/task-14/README.md) §14–15, CONV-20261028-22, четыре независимых stack/Vite comparison reports в Dropbox TASK-00014.
