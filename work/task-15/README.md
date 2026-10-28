@@ -1,0 +1,107 @@
+# TASK-00015 — S0 Foundation: First Executable SkillBot Vertical
+
+**ID:** `00015`  
+**Status:** `draft` — Product Lead specification; technical review pending; **NO IMPLEMENTATION AUTHORIZED**  
+**Requested by:** Founder / Product Owner — "давай S0" (2026-10-28)  
+**Coordinator:** Product Lead  
+**Reviewers:** Solution Architect (architecture/trust boundaries), Engineering Lead (delivery, effort, testing)  
+**Implementation owner:** To be confirmed after approved review  
+**Date:** 2026-10-28  
+**Source of Truth:** GitHub `4aker/SkillBot`, `main`  
+**Working Space:** Dropbox `/SkillBot/work/task-15/` only when reports are needed
+
+## 1. Purpose and scope boundary
+
+Build the **first production-evolvable vertical slice of SkillBot**, not a disposable proof of concept or a substitute for frozen BASE v1.0.0. Verify a complete **mocked** guest journey for both equal entry paths: (A) intent-based Skill discovery, (B) already-known Skill identity/URL. The slice exercises guest identity/ownership, selected Skill, target assessment using a synthetic fixture, scoped consent, durable operation state, truthful unverified evidence, resume and idempotency.
+
+S0 is an enabling foundation, NOT a complete end-user release. BASE F1–F7 stay fully in scope for later S1–S8; none may be dropped by interpreting S0 as MVP.
+
+## 2. Approved technology / constraints
+
+Founder-approved **DEC-019**: React + Vite + TypeScript Web, **independent NestJS + TypeScript** API, PostgreSQL. One authoritative domain/backend exposing versioned HTTPS-compatible `/api/v1` contracts to Web and potential Desktop/Telegram clients. Worker/outbox and isolated read-only Inspector boundaries must be explicitly planned; implement only the S0 infrastructure necessary for a verifiable durable journey, not an unneeded full external content-inspection pipeline.
+
+Web starts as SPA. Use React Router-friendly route/component/data-access boundaries for potential future prerender/SSR; **no required Next.js migration, no SSR/SSG work in S0**. Keep domain/authorization/consent/evidence logic out of React components. Prefer reproducible local setup and low-cost test infrastructure; do not select paid hosting, region, provider, billing or retention policy without Founder approval.
+
+## 3. Mandatory source read / no invented assumptions
+
+Read actual contents of:
+- `project-docs/product/SKILLBOT_DECISIONS_CLEAN.md` (DEC-013, DEC-016–019);
+- `project-docs/product/SKILLBOT_FUNCTIONAL_BASE.md`, `project-docs/product/functions-version/SKILLBOT_FUNCTIONAL_BASE_v1.0.0.md`;
+- `project-docs/product/PRODUCT_VISION.md`, `project-docs/product/PRODUCT_TEAM_WORKFLOW.md`;
+- `project-docs/governance/CONTEXT_RECOVERY_PROTOCOL.md`, `project-docs/governance/DOCUMENT_WORKFLOW_PROTOCOL.md`;
+- `work/task-13/RESULT-v1.md`, `work/task-14/README.md` (especially §§13–15), this task and role instruction;
+- Relevant full Dropbox reports: `TASK_00014_ENGINEERING_LEAD_IMPLEMENTATION_PLAN.md`, `TASK_00014_SOLUTION_ARCHITECT_TECHNICAL_ARCHITECTURE.md`, both Vite long-term assessments and client/channel deltas as needed.
+Include read receipts/limitations. Pre-DEC-019 Next.js-first designs remain historical input, **not** current stack authority.
+
+## 4. Proposed S0 deliverables (reviewable, not yet engineering start permission)
+
+### S0.1 Monorepo/project bootstrap
+- Small maintainable TypeScript workspace for `web`, `api`, shared versioned API contracts/SDK, minimal worker where required; a reproducible developer setup.
+- React/Vite Web with router and minimal result-first interface for A and B fixture journeys; no unnecessary visual design system or extensive catalogue UI yet.
+- NestJS modules separated by responsibilities: fixture discovery/known-Skill resolution, target route assessment, guest/journey, consent, operations and evidence; avoid premature microservices.
+- PostgreSQL schema and reversible migrations for guest owner, journey, chosen Skill identity/revision, target surface, consent receipt, attempt/idempotency and evidence/status. Exact entities to be validated by reviewers.
+
+### S0.2 End-to-end mocked guest journeys
+1. Anonymous visitor opens Web and starts (A) intent query or (B) known Skill reference; both resolve to a clearly labeled **synthetic test fixture**.
+2. User picks a specific fixture Skill and test target/method; eligibility/compatibility can be `UNKNOWN`, without misrepresenting real vendor authorization.
+3. User gives **scoped test consent** bound to Skill identity/revision, target, method, actor and expiry; no production account or platform rights are implied.
+4. App creates a durable mocked operation; mock adapter can return e.g. `USER_ACTION_PENDING` and then `UNVERIFIED/OUTCOME_UNKNOWN`, never `INSTALLED` without qualified platform evidence.
+5. Refresh/close-and-return within permitted same-guest session restores the correct journey and attempt; after operation user may stay in SkillBot.
+6. Double click / retry with same idempotency key does not spawn a second operation; an uncertain external-effect outcome must not be blindly retried.
+7. Expired/invalid resume handle, replay and cross-guest access are denied. Test no unsafe cross-tenant cache or guest/session leakage.
+
+### S0.3 Technical safety foundation
+- Auth/session ownership for anonymous guest with secure-cookie/session strategy and server-side authorization; never store sensitive credentials in localStorage.
+- Validate typed inputs and API outputs at runtime; OpenAPI or equivalent versioned contract snapshot; consistent errors and pagination conventions for later discovery.
+- Transactional operation identity + outbox/worker delivery for a **mocked** action; clear separation between attempt, platform acceptance/discovery and actual invocation; traceable event/evidence timestamps; crash/restart recovery tests.
+- No real untrusted ZIP unpacking or URL fetching in this slice; Inspector interface and explicit isolation requirements are documented, but its full implementation belongs to S2 unless review establishes a security-critical S0 dependency.
+- No arbitrary remote execution, real platform credentials, live writes, third-party package mirroring or unsupported “installed” claims.
+
+### S0.4 Quality gate / handoff
+- Automated formatting/lint/strict TS checks; domain and state machine unit tests; API integration/DB migration tests; Web E2E for both A/B journey flows, refresh/resume, consent, idempotency, replay/expiry and cross-guest denial.
+- CI green; local setup reproducible; README describing dev commands, architecture boundaries, configuration and fixture limitations; explicit unimplemented capabilities and unresolved production blockers.
+- Reviewer acceptance evidence: API contract, migrations, representative screenshots/test execution log, security negative cases and known limitations.
+- Mock UI must clearly identify all synthetic content and results as **not** a completed real Skill installation.
+
+## 5. Proposed Definition of Done
+
+S0 may be accepted for technical completion only when:
+- An anonymous user starts **either A or B** and reaches a fixture selection and scoped consent screen without account registration.
+- One mocked target attempt is durable in PostgreSQL, status shown truthfully, and page refresh resumes that specific attempt.
+- Repeated user action does not create duplicate attempts/external mock effects; timeout/unknown state triggers no blind re-execution.
+- A different guest cannot see/redeem/update another guest's journey/attempt; expired/used handles are rejected.
+- DB migration up/down, API contract checks, unit/integration/E2E and CI all pass in a reproducible local environment.
+- API/domain boundaries are usable by later Desktop/Telegram without dependence on Vite/React.
+- No vendor installation, source redistribution, platform read-back or completed BASE claim is fabricated.
+
+## 6. Out of scope (explicitly deferred without removing BASE requirements)
+
+- Real external source indexing and 2 lawful independent sources (S1).
+- Actual ZIP/SKILL.md/URL inspection with isolated processing and rights verification (S2).
+- Real capability matrix for a selected target/platform/surface/plan (S3).
+- Real user-consented remote/native install or handoff and vendor account operations (S4).
+- Independently confirmed installation/discovery/invocation evidence (S5).
+- Full account registration, saved Skills and Workspace/guest merge (S6).
+- Full advanced adaptive interface polish (S7); foundational results-first UX is IN scope from S0.
+- Full Desktop binary or OS executor, Telegram, live cross-device one-time bearer handoff, SSR/SEO pipeline, payment/billing, paid cloud infra.
+- No change to frozen BASE F1–F7, no claim of production readiness after S0 alone.
+
+## 7. Required technical review before implementation
+
+**Solution Architect — focused review:** assess domain decomposition, contracts, threat/trust boundaries, guest ownership, consent receipt/evidence semantics, outbox and mock adapter state model; identify **blocking** omissions or overengineering against DEC-019 and future channels. Return precise changes; avoid reopening stack comparison or initiating another broad research round.
+
+**Engineering Lead — focused review:** translate into implementable sub-slices with dependencies, minimal repo/runtime setup, migrations, CI/QA, mock API contracts and security regression; state estimates as ranges with assumptions and critical path, demonstrate earliest runnable vertical and exact acceptance evidence. Do not code/deploy; distinguish local environment from unapproved infrastructure spending.
+
+**Product Lead:** reconcile both reviews and prepare one implementation-ready approved task revision; Founder signs off on S0 implementation authority and any spend/infra/account permissions. Avoid automatic dispatch to coding agents until then.
+
+Suggested Dropbox report paths:
+- `/SkillBot/work/task-15/TASK_00015_SOLUTION_ARCHITECT_S0_REVIEW.md`
+- `/SkillBot/work/task-15/TASK_00015_ENGINEERING_LEAD_S0_REVIEW.md`
+
+## 8. Pending decisions / sequencing
+
+**Already decided:** DEC-019 stack, frozen F1–F7, Web-first direction and production-grade BASE ambition.
+
+**Not approved by this draft:** production hosting/region, expenditures, vendor accounts, release supported target, sources and legal reuse, installation verification grade, privacy/retention numbers, Desktop in first release, local desktop framework, cross-device bearer policy, actual engineering start.
+
+TASK-00014 remains `review` for residual material choices; **TASK-00015 is `draft` for specialist review**, not implementation. If reviewers identify a true blocking dependency, bring it to Founder with alternatives rather than silently choosing policies.
