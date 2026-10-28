@@ -43,3 +43,14 @@ Full reports in Dropbox `/SkillBot/work/task-14/` (preserve originals); accepted
 ## 6. Non-negotiable boundaries
 
 No BASE edits, no unapproved first platform/source/stack/architecture, no premature roadmap/production claim, no vendor outreach or live tests solely to create reports, no remote write or user ZIP direct install, no unsupported claim of verified installation. Source/API license, permission and reliable evidence gates must be addressed at the actual relevant implementation step, not ignored. Separate chats do not receive GitHub tasks automatically: Product Lead must provide explicit targeted handoff.
+
+
+## 7. Existing-engineering-reference evaluation (Founder idea, 28.10.2026)
+
+**Product Lead instruction:** Founder proposed studying **Zoo Code** not as a fork, full SaaS foundation or mandatory dependency, but as an engineering reference to accelerate specific SkillBot functions. Evaluate narrowly within the current technical planning assignment, **not** as a new discovery track or BASE feature.
+
+**Solution Architect (before closing own TASK-00014 handoff):** assess relevant documented/source-grounded Zoo Code mechanisms for F3/F4/F5 — tool execution, permissions/approval, operation lifecycle, installer-style task sequencing, result handling and recovery. For each: (a) precise SkillBot problem it solves, (b) usable concept/pattern vs separable reusable component, (c) dependency on VS Code, local filesystem/terminal or autonomous agent, (d) security and external SaaS platform-permission limitations, (e) build/maintain trade-off against implementing a small native module. Give a **clear adopt/adapt/reject** recommendation; cite inspected source files or clearly mark unverified. Do **not** assume that a local IDE agent can write to consumers' third-party AI accounts. Reference project: https://github.com/Zoo-Code-Org/Zoo-Code (independently verify current repository and license at evaluation time).
+
+**Engineering Lead (after receiving Architect's report):** validate practical reuse estimates, integration and maintenance costs, licensing obligations and QA implications; accept only demonstrably useful concepts/components. No new autonomous Harness, arbitrary shell execution in cloud, new agent role, vendor writes or development under this planning task.
+
+**Founder principle:** ask which concrete SkillBot problem an existing technology can solve faster and better; never reframe this as “convert Zoo Code into SkillBot”. Original technical plan stays primary; report this as a compact subsection or small annex, not a separate full research program. This idea is a technical hypothesis pending Architect + Engineering Lead evaluation; no product/stack choice is approved.
