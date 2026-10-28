@@ -105,3 +105,13 @@ Suggested Dropbox report paths:
 **Not approved by this draft:** production hosting/region, expenditures, vendor accounts, release supported target, sources and legal reuse, installation verification grade, privacy/retention numbers, Desktop in first release, local desktop framework, cross-device bearer policy, actual engineering start.
 
 TASK-00014 remains `review` for residual material choices; **TASK-00015 is `draft` for specialist review**, not implementation. If reviewers identify a true blocking dependency, bring it to Founder with alternatives rather than silently choosing policies.
+
+
+## 9. Specialist review handoff (Founder authorized, 2026-10-28)
+
+Founder explicitly agreed to proceed with two **independent documentary reviews**, not to start S0 implementation. Reviewers should use §§1–8 of this canonical task and deliver separate Dropbox reports:
+
+- **Solution Architect:** architecture/trust-boundary review, guest ownership, consent/evidence, idempotency/recovery, public API, unnecessary scope. Verdict `ACCEPT / ACCEPT WITH CHANGES / REWORK`, ranked blockers, minimal architecture. Output: `/SkillBot/work/task-15/TASK_00015_SOLUTION_ARCHITECT_S0_REVIEW.md`.
+- **Engineering Lead:** implementation readiness and dependency slices, repo bootstrap, data/API/contracts, mocked A/B journeys, tests/CI/security, estimates/risks, DoD. Verdict `READY / READY WITH CHANGES / NOT READY`. Output: `/SkillBot/work/task-15/TASK_00015_ENGINEERING_LEAD_S0_REVIEW.md`.
+
+Both must read actual required sources, remain independent until reporting, preserve DEC-019 and BASE v1.0.0 and avoid code, deployments, paid infrastructure, vendor operations and automatic Next.js reconsideration. Product Lead reconciles both before presenting a Founder approval gate for implementation. **Status remains `draft`; this handoff is a review authorization only.**
