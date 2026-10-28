@@ -54,3 +54,12 @@ No BASE edits, no unapproved first platform/source/stack/architecture, no premat
 **Engineering Lead (after receiving Architect's report):** validate practical reuse estimates, integration and maintenance costs, licensing obligations and QA implications; accept only demonstrably useful concepts/components. No new autonomous Harness, arbitrary shell execution in cloud, new agent role, vendor writes or development under this planning task.
 
 **Founder principle:** ask which concrete SkillBot problem an existing technology can solve faster and better; never reframe this as “convert Zoo Code into SkillBot”. Original technical plan stays primary; report this as a compact subsection or small annex, not a separate full research program. This idea is a technical hypothesis pending Architect + Engineering Lead evaluation; no product/stack choice is approved.
+
+
+## 8. Founder decision — Zoo Code comparison deferred to implementation (2026-10-28)
+
+Founder decided **not to run Zoo Code experiments now**, including using Zoo Code as an AI coding tool for SkillBot development. Architect's documentary annex remains a technical reference, not approval of Zoo Code as a dependency or adoption of its runtime.
+
+When an actual F3/F4/F5 component enters approved implementation, Engineering Lead may scope a **controlled, comparable proof** if Architect identifies a *specific* reusable Zoo Code mechanism with plausible value: (A) a bounded implementation using the justified Zoo Code component/pattern where technically viable and license-checked; (B) a small SkillBot-native implementation of the same contract. Compare identical use cases and acceptance tests, security, integration/maintenance cost, correctness, dependency surface and permitted deployment context. If the Zoo Code option is not independently separable, not lawful, or not technically viable, do **not** fabricate a direct-code comparison; explain this and compare an adapted pattern against native implementation only when informative. No automatic two full production versions, no new experiment until the relevant implementation stage and applicable approval.
+
+Product Lead evaluates findings with Solution Architect and Engineering Lead, recommends a solution; Founder decides material architectural or budget changes. Do not change BASE v1.0.0, approved scope, or announce adoption before results.
