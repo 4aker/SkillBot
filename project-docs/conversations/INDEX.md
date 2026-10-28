@@ -159,3 +159,13 @@ Founder уточнил, что `BASE v1.0.0` — первый утверждён
 - **Статус:** `SESSION_LOG_ARCHIVED` — содержательный файл загружен и прочитан обратно из Dropbox (внутренняя шапка файла фиксирует момент локальной подготовки `SESSION_LOG_PREPARED`, до фактической загрузки).
 - **Проверенный Dropbox-файл:** `/SkillBot/conversations/CONV-20261026-21_FOUNDER_PRODUCT_LEAD_CONTEXT_RECOVERY.md`; file ID `id:8W9EsYZcSh4AAAAAAAAATQ`.
 - **Связи:** TASK-00009/12/13; DEC-012/013/015/016/017/018; CONV-20261025-20; `project-docs/governance/CONTEXT_RECOVERY_PROTOCOL.md`.
+
+
+## CONV-20261028-22 — Технический план и многоканальный SkillBot (28.10.2026)
+
+- **Тип / статус:** `SESSION_LOG_ARCHIVED` — подробный смысловой журнал (не дословная стенограмма); Dropbox upload завершён и содержимое прочитано обратно.
+- **Участники:** Founder ↔ Product Lead; заключения Solution Architect и Engineering Lead; скриншоты стороннего собеседника Founder как косвенные источники.
+- **Dropbox:** `/SkillBot/conversations/CONV-20261028-22_FOUNDER_PRODUCT_LEAD_TECHNICAL_PLAN_AND_CHANNELS.md`; [открыть журнал](https://www.dropbox.com/scl/fi/d3ulp7exi6u74lsvsh93o); file ID `id:8W9EsYZcSh4AAAAAAAAAVw`.
+- **Темы:** transition research→implementation, независимая критическая роль Product Lead; TASK-00013 closed; TASK-00014 Architect+Engineering review, Next.js modular monolith (предложение), Zoo Code design patterns и запрет текущих экспериментов; собственный допустимый metadata index без marketplace; Web search, разрешённые cloud routes, Desktop standalone с Claude Code/Codex, будущий Telegram Mini App; Guest/Account, одноразовый Continue on Another Device, единый Backend с ограниченным local executor, first-run без анкеты, критические права/evidence.
+- **Статусы:** предложенная многоканальная концепция **не** является утверждённой новой BASE/архитектурой/roadmap. TASK-00014 остаётся `review`; утверждённые прежние F1–F7 сохранены. TASK-00015 не создана. `work/task-14/README.md` §11 — запрос узкого Architecture Delta Review, ожидается Architect annex, затем Engineering Lead delta.
+- **Связи:** TASK-00009/13/14; DEC-012/016/017/018; CONV-20261026-21; `project-docs/conversations/CONVERSATION_ARCHIVE_PROTOCOL.md` v2.0.
