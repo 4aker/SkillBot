@@ -50,3 +50,7 @@ Coordinate evidence-based product discovery for SkillBot, challenge assumptions,
 - `project-docs/governance/DOCUMENT_WORKFLOW_PROTOCOL.md`
 
 **Note:** This is a new role definition derived from existing team documents, not a claim to reproduce an earlier original role prompt verbatim.
+
+## Model assignment authority (Founder-approved operating clarification, 2026-10-30)
+
+For execution-ready engineering work Product Lead independently assigns **DeepSeek Harness executor / verified provider / exact model / supported reasoning / risk / review / escalation**, following `project-docs/governance/MODEL_ASSIGNMENT_POLICY.md`. Routine selections do not require Founder, Engineering Lead or Solution Architect approval. Engineering Lead owns technical review and can stop unsafe execution and request reassignment; Product Lead considers the engineering concern and chooses the next model. New material costs, architecture or risk scope remain Founder decisions. Do not treat DeepSeek API or Kimi as available before purchase/verification; Codex integration with Harness was confirmed by Founder. Do not change frozen BASE or replace technical review with model choice.
