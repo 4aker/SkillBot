@@ -71,3 +71,12 @@ Product Lead adjusts operational assignments from measured accepted work, availa
 ## 7. Operational readiness update — 2026-10-30
 
 Founder confirmed that the DeepSeek API was purchased/connected and tested successfully with DeepSeek Harness. This supersedes the earlier *pending API connection* status in §§1–2; the policy, risk-first selection criteria, limits on critical tasks and independent review remain unchanged. Product Lead may now assign DeepSeek models when the exact name and reasoning setting are confirmed in Harness. No additional provider purchases are authorized by this readiness update.
+
+
+## 8. GitHub-based manual handoff (Founder-approved, 2026-10-30)
+
+**Two separate environments:** Product Lead, Engineering Lead and Solution Architect operate in separate ChatGPT conversations. Coding Agent runs locally in DeepSeek Harness on Founder's Windows machine. These conversations have **no automatic shared execution channel**. Founder initiates each Harness run; no one may imply that a ChatGPT role can operate local Harness directly.
+
+**Handoff:** Product Lead publishes the active task and model/reasoning decision to existing GitHub task documentation. Engineering Lead prepares engineering acceptance/instructions in the task context and reviews the subsequent GitHub branch/PR. Founder selects the assigned model in Harness and issues one short starting command referencing the task and `AGENTS.md`. Harness reads GitHub/local checkout, executes only the assigned stage, records actual checks, and pushes a branch/PR if permitted; Founder shares the PR link (or branch/commit) back for independent review. Only Product Lead authorizes progression to the next stage. No new Issues requirement or autonomous cross-chat messages.
+
+**Security:** current Windows shell executor `dsh-pwsh-local` has no filesystem sandbox. Avoid granting unrestricted autonomy, broad destructive operations or secret exposure. Tool writes and model invocations are not evidence of tests. For substantive reports, Dropbox remains optional and is not required for routine S0-A bootstrap. See root `AGENTS.md` for minimum Coding Agent instructions.
