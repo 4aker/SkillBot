@@ -188,3 +188,12 @@ Founder уточнил, что `BASE v1.0.0` — первый утверждён
 - **Dropbox:** `/SkillBot/conversations/CONV-20261030-24_FOUNDER_PRODUCT_LEAD_AGENTIC_MODEL_ROUTING.md`.
 - **Темы:** утверждение DeepSeek Harness как среды исполнения, Risk-first распределение задач между Codex и DeepSeek, отложенная оценка Kimi, полномочия Product Lead/Engineering Lead/Solution Architect.
 - **Связи:** `project-docs/governance/MODEL_ASSIGNMENT_POLICY.md`, `work/task-15/README.md`, CONV-20261028-23.
+
+
+## CONV-20261031-25 — TASK-00015 S0-A implementation, review, acceptance and merge (31.10.2026)
+
+- **Тип / статус:** `SESSION_LOG_ARCHIVED` — содержательный журнал текущей доступной Founder ↔ Product Lead переписки (не дословный экспорт), сохранён и повторно прочитан в Dropbox Paper.
+- **Dropbox:** `/SkillBot/conversations/CONV-20261031-25_FOUNDER_PRODUCT_LEAD_S0A_ACCEPTANCE_AND_MERGE.paper`; [открыть журнал](https://www.dropbox.com/scl/fi/otgvo4yhobbmhbc1czbri/CONV-20261031-25_FOUNDER_PRODUCT_LEAD_S0A_ACCEPTANCE_AND_MERGE.paper?rlkey=b2fyjj57vbb911ig1cw600ha2&dl=0); file ID `id:8W9EsYZcSh4AAAAAAAAAhQ`.
+- **Темы:** обязательный Risk-first Model Assignment Policy; P3-N native PostgreSQL environment gate; Engineering Lead S0-A brief; DeepSeek Harness bootstrap; Founder-authorized app DB/role; CI, Chromium UI и Windows `npm run dev` проверки; Engineering Lead final TECHNICAL PASS; Product Lead S0-A ACCEPTED; Founder-approved merge PR #5.
+- **Решения:** S0-A завершён и объединён в `main` (PR #5; merge commit `6aaafd5365b177de185dee9c1a5a5065af86598d`); S0-B не утверждён и не запускался. Exact фактический model/reasoning требует Founder UI-подтверждения; CMD wrapper — не блокирующее DX-замечание.
+- **Связи:** [TASK-00015](../../work/task-15/README.md), [PR #5](https://github.com/4aker/SkillBot/pull/5), [Model Assignment Policy](../governance/MODEL_ASSIGNMENT_POLICY.md), CONV-20261030-24; полные инженерные доказательства `/SkillBot/work/task-15/TASK_00015_S0A_IMPLEMENTATION_EVIDENCE.md`.
