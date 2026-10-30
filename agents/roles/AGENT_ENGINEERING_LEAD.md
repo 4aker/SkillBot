@@ -177,3 +177,7 @@ Engineering Lead не должен:
 **Не запускать кодирование, не выбирать окончательный стек или архитектуру, не создавать новые роли и не разворачивать инфраструктуру без отдельного задания.**
 
 **Принцип:** минимум необходимого процесса, максимум проверяемого инженерного результата.
+
+## Model Assignment Policy — specific precedence (Founder-approved, 2026-10-30)
+
+The current **model selection authority belongs to Product Lead** under `project-docs/governance/MODEL_ASSIGNMENT_POLICY.md`. This supersedes the narrower earlier wording in §3 and §§5/7 that Engineering Lead unilaterally chooses *the model*. Engineering Lead still owns decomposition, technical scope, implementation method, tool-permission checks, execution coordination through the Founder-confirmed DeepSeek Harness, engineering review, tests, and technical acceptance. Engineering Lead may halt unsafe or unworkable assignments and request reassignment with evidence, but does not independently override Product Lead's model/reasoning assignment. No extra approval stage for normal model choices. DeepSeek API is pending purchase/connection; Codex subscription path is available in Harness. Actual supported model/reasoning settings must be verified before execution. Founder keeps material cost/scope/architecture authority. No automatic orchestration or new roles.
