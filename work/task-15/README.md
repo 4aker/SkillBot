@@ -225,3 +225,14 @@ Engineering Lead reviewed PR #4 (`docs/task-15-p3n-result`, commit `e429953fbbdb
 **Model assignment:** DeepSeek Harness / DeepSeek API / DeepSeek V4.1 Flash / High reasoning / medium risk / Engineering Lead independent technical review; Founder must verify live identifier and supported reasoning before starting. Escalation to verified Codex Sol Medium only after documented failure and Product Lead reassignment, never silently.
 
 **Start permission:** existing Founder-approved local S0 coding covers Git feature-branch scaffolding and routine non-destructive developer commands. **Hard gate:** no creation or modification of persistent PostgreSQL application database or role until Founder explicitly approves the exact proposed names, permissions and operations. Harness may proceed with code scaffold and report DB integration BLOCKED at that gate, without claiming passing tests. No secrets in repo or reports. All deliverables/acceptance follow `DOCUMENT_WORKFLOW_PROTOCOL.md`; draft feature PR for Engineering Lead review, then Product Lead acceptance.
+
+
+## 19. Product Lead S0-A acceptance (2026-10-31)
+
+**Decision: S0-A ACCEPTED (engineering and product acceptance on feature PR #5; merge pending).** Engineering Lead issued final `S0-A TECHNICAL PASS` against PR #5 HEAD `e986fcb5d422ecacb1921b4fd21e41f74fe03510`. GitHub Actions `41145321230` completed successfully on this exact HEAD. Existing retained GitHub result `work/task-15/S0-A_IMPLEMENTATION_RESULT.md` §7 and Dropbox evidence `TASK_00015_S0A_IMPLEMENTATION_EVIDENCE.md` §§8–9 support actual Chromium-rendered `API ok · PostgreSQL up` and Windows combined dev process start/shutdown. Prior checks cover native non-superuser PostgreSQL connectivity, healthy/degraded API responses, lint/typecheck/8 tests/build, and CI PostgreSQL service integration.
+
+**Nonblocking follow-up:** outer Windows `cmd.exe /c npm.cmd` wrapper may remain at the batch prompt after Ctrl+C, despite API/Web child servers exiting and ports freeing. Do not widen S0-A scope for this cosmetic wrapper issue.
+
+**Accepted limitations:** Windows execution evidence was produced by local Harness and reviewed documentarily, not independently rerun by Engineering Lead; actual exact DeepSeek model variant/High reasoning remains Founder-UI provenance pending, not an unsubstantiated claim. PostgreSQL administrator credential disclosure remains the explicitly accepted localhost-only non-production exception in §16.
+
+**Integration gate:** PR #5 remains unmerged until explicit Founder merge approval; S0-B is not authorized by S0-A acceptance. Product Lead coordinates integration and separately assigns next execution stage/models under MODEL_ASSIGNMENT_POLICY. All implementation remains on the approved feature branch until merge.
