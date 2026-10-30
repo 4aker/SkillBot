@@ -184,7 +184,7 @@ Founder уточнил, что `BASE v1.0.0` — первый утверждён
 
 ## CONV-20261030-24 — AI Model Routing и DeepSeek Harness (30.10.2026)
 
-- **Статус:** `SESSION_LOG_PREPARED`; текст журнала подготовлен, Dropbox-архивирование ещё не подтверждено.
-- **Файл:** `CONV-20261030-24_FOUNDER_PRODUCT_LEAD_AGENTIC_MODEL_ROUTING.md`; ожидаемое расположение `/SkillBot/conversations/`.
+- **Статус:** `SESSION_LOG_ARCHIVED`; журнал загружен в Dropbox; file ID `id:8W9EsYZcSh4AAAAAAAAAYg`.
+- **Dropbox:** `/SkillBot/conversations/CONV-20261030-24_FOUNDER_PRODUCT_LEAD_AGENTIC_MODEL_ROUTING.md`.
 - **Темы:** утверждение DeepSeek Harness как среды исполнения, Risk-first распределение задач между Codex и DeepSeek, отложенная оценка Kimi, полномочия Product Lead/Engineering Lead/Solution Architect.
 - **Связи:** `project-docs/governance/MODEL_ASSIGNMENT_POLICY.md`, `work/task-15/README.md`, CONV-20261028-23.
