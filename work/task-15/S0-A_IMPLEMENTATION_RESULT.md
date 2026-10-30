@@ -3,7 +3,7 @@
 **Task:** TASK-00015 — S0-A bootstrap (native PostgreSQL route)
 **Branch:** `feature/task-15-s0-foundation`
 **Base:** `911af0b86e28437505b7d2fd50578fd3ed513d71` (`main`)
-**Status:** scaffold complete and locally verified; **DB integration BLOCKED at the Founder approval gate**; CI run not verifiable from the agent
+**Status:** scaffold complete; **real-DB health gate PASSED** on Founder-authorized local objects; CI run not verifiable from the agent
 **Brief:** `work/task-15/S0-A_IMPLEMENTATION_BRIEF.md`; authority: `work/task-15/README.md` §16–18, DEC-019
 
 ## 1. What was built
@@ -37,27 +37,40 @@ README.md                 Windows runbook, health contract, troubleshooting
 | API smoke with unreachable DB (`PGPORT=1`) | **503**, body `{"status":"degraded","db":"down",...}` — no false positive |
 | Vite dev server `http://127.0.0.1:5173/` | **200**, `<title>SkillBot</title>`, `#root` present, `/src/main.tsx` 200 |
 
-## 3. Blocked gates
+## 3. Gates
 
 | Gate | Status | Reason |
 | --- | --- | --- |
-| API health with **real app-user DB query** (200/`ok`) | **BLOCKED** | No application role/database exists; creation requires explicit Founder approval per brief §1 and task §18. No DB object was created. |
+| API health with **real app-user DB query** (200/`ok`) | **PASS** | Founder-authorized local objects created: role `skillbot_s0_app`, database `skillbot_s0_dev`; health returned `200` with `"db":"up"` |
 | GitHub CI green run | **BLOCKED** | Workflow committed, but the agent has no GitHub API/`gh` access to read the run result. Must be checked by Engineering Lead. |
 | Model/reasoning verification | **NOT VERIFIABLE BY AGENT** | Assigned DeepSeek V4.1 Flash / High; runtime selection is Founder-verified in the Harness UI only. |
 
 ## 4. Security
 
 - No secrets in the tree: `.env` ignored, `.env.example` holds placeholders only.
-- PostgreSQL service, roles, databases and configuration were **not** modified in this stage.
+- The application role password was generated at runtime and written only to the git-ignored `.env`
+  (ACL restricted to the current user); it is absent from Git, reports and logs.
 - No Docker/WSL changes, no deployments, no paid resources, no merges.
 
-## 5. Proposed next step (awaiting approval)
-
-Founder authorises exactly these local objects, then the agent completes the real-DB gate:
+## 5. Local database objects (Founder-authorized, 2026-10-31)
 
 ```sql
-CREATE ROLE skillbot_s0_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD '<chosen locally>';
+CREATE ROLE skillbot_s0_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION PASSWORD '<generated locally>';
 CREATE DATABASE skillbot_s0_dev OWNER skillbot_s0_app;
 ```
 
-Then: write `PG*` values into git-ignored `.env`, run `npm run dev:api`, expect `200` with `"db":"up"`.
+Collision check ran first (`role_exists=False db_exists=False`). The runtime identity is the non-superuser
+`skillbot_s0_app`; the `postgres` superuser is never used by the application.
+
+## 6. Real-database verification
+
+| Check | Observed |
+| --- | --- |
+| `psql -U skillbot_s0_app -d skillbot_s0_dev -tAc 'SELECT 1;'` | `1`, exit 0 |
+| identity | `skillbot_s0_app\|skillbot_s0_dev\|super=false` |
+| `GET http://127.0.0.1:3000/api/v1/health` (Origin `http://localhost:5173`) | **200**, `{"status":"ok","db":"up","service":"skillbot-api",...}` |
+| CORS response header | `Access-Control-Allow-Origin: http://localhost:5173` |
+| secret leakage in body | none |
+| Vite `http://127.0.0.1:5173/` | **200**, `<title>SkillBot</title>` |
+| `npm run lint` / `typecheck` / `test` / `build` after DB wiring | exit 0 each (8 tests) |
+
