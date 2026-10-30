@@ -180,3 +180,11 @@ Founder уточнил, что `BASE v1.0.0` — первый утверждён
 - **Утверждено:** **DEC-019** — React/Vite + NestJS + TypeScript + PostgreSQL как базовый долговременный стек, без планового перехода на Next.js. BASE v1.0.0 F1–F7 неизменна.
 - **Открыто:** TASK-00014 `review`; production источники/target/evidence, инфра/бюджет/retention, Desktop scope, transfer policy; S0 логически поддержан, но TASK-00015 не создана и реализация не разрешена.
 - **Связи:** [Decision Log](../product/SKILLBOT_DECISIONS_CLEAN.md) DEC-019, [TASK-00014](../../work/task-14/README.md) §14–15, CONV-20261028-22, четыре независимых stack/Vite comparison reports в Dropbox TASK-00014.
+
+
+## CONV-20261030-24 — AI Model Routing и DeepSeek Harness (30.10.2026)
+
+- **Статус:** `SESSION_LOG_PREPARED`; текст журнала подготовлен, Dropbox-архивирование ещё не подтверждено.
+- **Файл:** `CONV-20261030-24_FOUNDER_PRODUCT_LEAD_AGENTIC_MODEL_ROUTING.md`; ожидаемое расположение `/SkillBot/conversations/`.
+- **Темы:** утверждение DeepSeek Harness как среды исполнения, Risk-first распределение задач между Codex и DeepSeek, отложенная оценка Kimi, полномочия Product Lead/Engineering Lead/Solution Architect.
+- **Связи:** `project-docs/governance/MODEL_ASSIGNMENT_POLICY.md`, `work/task-15/README.md`, CONV-20261028-23.
