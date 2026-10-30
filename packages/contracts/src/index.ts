@@ -1,0 +1,24 @@
+/**
+ * S0-A shared API contracts (scaffold only).
+ *
+ * Only the minimal health contract is defined in S0-A. Domain contracts,
+ * versioning policy and generated clients belong to S0-B and later.
+ */
+
+export type HealthStatus = 'ok' | 'degraded';
+
+export type DatabaseStatus = 'up' | 'down';
+
+/** Response body of `GET /api/v1/health`. */
+export interface HealthResponse {
+  /** Overall service status; `ok` only when the database answered. */
+  status: HealthStatus;
+  /** Real database connectivity, based on a parameter-free `SELECT 1`. */
+  db: DatabaseStatus;
+  /** Stable service identifier. */
+  service: 'skillbot-api';
+  /** ISO-8601 timestamp of the check. */
+  checkedAt: string;
+}
+
+export const HEALTH_ENDPOINT = '/api/v1/health';
