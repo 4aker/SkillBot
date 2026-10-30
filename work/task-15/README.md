@@ -160,3 +160,10 @@ Engineering Lead recommends S0-A through S0-H: (A) bootstrap (2–4 engineer-day
 - Product Lead must add an explicit handoff dependency/gate to the relevant later task (likely the first Web→Desktop integration), not silently remove it from BASE or wait until post-release.
 
 **Immediate next action:** Engineering Lead may prepare the implementation branch and agent task breakdown for S0; execution proceeds only inside authorized local boundary, with separate review and QA. No S1–S8 live work authorized by this approval.
+
+
+## 12. AI model assignment for S0 execution (2026-10-30)
+
+Founder approved `project-docs/governance/MODEL_ASSIGNMENT_POLICY.md` v0.1.0. **Product Lead** now specifies provider, exact available model, reasoning, risk, required review and escalation for every execution-ready S0-A…H handoff. **Engineering Lead** controls engineering scope, execution in the Founder-tested **DeepSeek Harness**, tests, safety stop and technical acceptance, and reports when reassignment is needed. There is no separate model-approval gate or new agent role.
+
+**Readiness:** Codex subscription integration is Founder-confirmed tested; DeepSeek API purchase/connection is pending and cannot be assigned as if already live. Kimi remains an option for later evaluation. Start with available Codex when necessary. Low-risk routine work may switch to validated DeepSeek Flash once connected; security-sensitive guest, consent/evidence and outbox require strong reasoning and independent review. Historic engineer-day estimates are not agentic delivery commitments. Implementation permissions and constraints remain as authorized in §11.
