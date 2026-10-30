@@ -3,7 +3,7 @@
 **Task:** TASK-00015 — S0-A bootstrap (native PostgreSQL route)
 **Branch:** `feature/task-15-s0-foundation`
 **Base:** `911af0b86e28437505b7d2fd50578fd3ed513d71` (`main`)
-**Status:** scaffold complete; **real-DB health gate PASSED** on Founder-authorized local objects; CI run not verifiable from the agent
+**Status:** S0-A complete on the feature branch — scaffold, real-DB health and final two-check verification **PASS**; GitHub CI run not verifiable from the agent; awaiting Engineering Lead review and Product Lead acceptance
 **Brief:** `work/task-15/S0-A_IMPLEMENTATION_BRIEF.md`; authority: `work/task-15/README.md` §16–18, DEC-019
 
 ## 1. What was built
@@ -73,4 +73,44 @@ Collision check ran first (`role_exists=False db_exists=False`). The runtime ide
 | secret leakage in body | none |
 | Vite `http://127.0.0.1:5173/` | **200**, `<title>SkillBot</title>` |
 | `npm run lint` / `typecheck` / `test` / `build` after DB wiring | exit 0 each (8 tests) |
+
+## 7. Final verification (2026-10-31)
+
+### Check 1 — React renders the healthy state in a real browser
+
+Servers: API `127.0.0.1:3000` (health 200, `db: up`), Vite `127.0.0.1:5173`.
+
+```powershell
+chrome.exe --headless=new --disable-gpu --user-data-dir=$env:TEMP\s0a-chrome `
+  --virtual-time-budget=8000 --dump-dom http://localhost:5173/
+```
+
+Rendered DOM contained `API <strong>ok</strong> · PostgreSQL <strong>up</strong>`; the string
+`unavailable` was absent. **PASS** — real Chromium render, not a jsdom substitute.
+
+### Check 2 — `npm run dev` lifecycle on Windows
+
+```powershell
+cmd /c npm run dev          # started hidden, in its own console
+# both listeners appeared: 3000 (API), 5173 (Vite); health returned 200
+# Ctrl+C delivered to that console:
+#   SetConsoleCtrlHandler(NULL, TRUE) -> FreeConsole -> AttachConsole(dev pid)
+#   -> GenerateConsoleCtrlEvent(CTRL_C_EVENT, 0)
+```
+
+Result: within ~5 s both ports were free and both server processes (API and Vite PIDs) had exited.
+**PASS** for the acceptance criterion: stopping the command terminates both processes.
+
+Observed residual (cosmetic, not a server leak): the outer `cmd.exe /c npm.cmd` wrapper can remain alive
+after Ctrl+C because `cmd.exe` waits at the batch-file prompt (“Terminate batch job (Y/N)?”) — it holds no
+listeners and no child processes. Cause: `npm.cmd` is a batch wrapper. No change was made (out of the two-check
+scope); a future improvement would be spawning the workspace dev commands directly instead of through the
+`npm.cmd` batch layer.
+
+### Model / reasoning (as required by the protocol)
+
+- Assigned: **DeepSeek V4.1 Flash, High reasoning** (task §17–18, brief §1).
+- Actually observable from inside the Harness: session metadata declares the model as `deepseek-flash`; the
+  reasoning setting is **not exposed** by any tool and cannot be self-verified. Founder verifies both in the UI.
+
 
