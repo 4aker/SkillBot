@@ -111,3 +111,18 @@ Only after review of P2-N.1 and Founder permission may the Coding Agent install 
 The Engineering Lead acceptance proposal requires: the designated Windows PostgreSQL service actually runs; `pg_isready -h 127.0.0.1 -p <approved-port>` returns exit 0; after verifying absence, create a fresh isolated test role/database; execute `psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p <approved-port> -U <test-role> -d <test-db> -tAc 'SELECT 1;'` with exit 0 and output exactly `1`; separately approved restart **only** that designated service and recheck SQL; cleanup only created test role/database with approval and confirm absence. No plaintext passwords in CLI args or GitHub. Reproducible Windows setup and GitHub Actions Linux PostgreSQL service are required for S0-A, but CI does not substitute for native P3-N evidence.
 
 **P3-N remains unrun and blocked** until explicit Founder approval; the S0-A coding gate remains HOLD. For P2-N.1 use the established DOCUMENT_WORKFLOW_PROTOCOL: concise evidence in a task-linked GitHub documentation branch/PR, substantial evidence in existing Dropbox `/SkillBot/work/task-15/`. Do not merge PR #2 without review.
+
+
+## 8. Product Lead proposal — native PostgreSQL 17 on Windows 10 (2026-10-31)
+
+**Planning only; this does not grant installation permission.** Founder confirms PostgreSQL is absent. Option B is selected. Docker/WSL stages are superseded.
+
+- **Distribution:** PostgreSQL 17.x, Windows x64, latest maintained minor from installer linked at https://www.postgresql.org/download/windows/ (EDB). Confirm exact installer, signature and host compatibility before use.
+- **Installer:** interactive official installer, not unattended; PostgreSQL server and command-line tools. pgAdmin optional; StackBuilder unnecessary.
+- **Program path:** `C:\Program Files\PostgreSQL\17\`; new dedicated data cluster proposed in the installer default data location on C: if free space/permissions suffice. No overwrite of any pre-existing cluster.
+- **Service and network:** dedicated PostgreSQL Windows service created only with approval; proposed port 5432 if free; bind only to `127.0.0.1` for local development, do not expose database externally.
+- **Credentials:** Founder enters a unique strong superuser password in installer UI. Never place secrets in prompts, CLI arguments, GitHub or Dropbox. App-specific least-privilege role and database are separately scoped.
+- **Pre-install checks:** non-destructive confirmation of OS/installer compatibility, free space, port/service conflicts and install destination. Stop on conflicts. Existing elevated, unsandboxed Harness shell does not authorize system modifications.
+- **Validation:** verify binary and Windows service after install. Separate Founder approval is required for P3-N test: connectivity, isolated test DB/role, `SELECT 1`, approved service restart, safe cleanup.
+
+**Approval boundary:** Founder must explicitly approve download and interactive installer launch, creation of the new Windows service/data directory, and use of port 5432. Do not install, reboot, modify Windows features or initiate S0-A coding solely because this proposal is written.
