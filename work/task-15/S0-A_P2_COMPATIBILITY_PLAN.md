@@ -84,3 +84,30 @@ Free at least ~20 GB on the drive that will host the WSL VHDX and images, or rel
 ## 6. Evidence
 
 Full readings and command transcript: Dropbox `work/task-15/TASK_00015_P2_COMPATIBILITY_ASSESSMENT.md`.
+
+
+## 7. Binding route update — Native PostgreSQL on Windows 10 (2026-10-31)
+
+**Product Lead routing decision, acknowledged by Engineering Lead in PR #2:** select **Option B, native PostgreSQL on Windows 10** for S0-A. This is a local development environment choice within TASK-00015 §13's `Docker Compose or equivalent`; DEC-019 still requires PostgreSQL. Earlier sections describing WSL/Docker are retained as historical analysis, **not active instructions**. In particular, do not execute old Stage 1 (enable WSL), Docker Desktop installation or Docker-specific P3. **No installation, service creation, service restart or S0-A coding is authorized yet.**
+
+### P2-N.1 — discovery (read-only, separate limited Founder trigger)
+
+Run from **non-elevated** PowerShell where possible; the existing Harness shell was elevated and is not sandboxed. Avoid credentials and configuration dumps. Check only whether PostgreSQL binaries, a named Windows service and a listener already exist:
+
+```powershell
+Get-Command psql,pg_isready -ErrorAction SilentlyContinue
+Get-Service 'postgresql*' -ErrorAction SilentlyContinue
+Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue
+```
+
+Record PASS/FAIL/UNKNOWN and relevant nonsecret versions/paths, service names and potential port conflicts. Do not change an existing installation, cluster, port or service. The selected PostgreSQL version/official installer, installation/data directory, loopback port, credentials and privileges require an **explicit later Founder approval** based on discovery, not assumptions.
+
+### P2-N.2 — installation (NOT YET AUTHORIZED)
+
+Only after review of P2-N.1 and Founder permission may the Coding Agent install an official supported native PostgreSQL Windows distribution or configure the approved local service and database. Never overwrite an existing cluster. Keep app secrets outside Git and reports; do not silently raise privileges or reboot.
+
+### P3-N — native PostgreSQL proof (SEPARATELY AUTHORIZED LATER)
+
+The Engineering Lead acceptance proposal requires: the designated Windows PostgreSQL service actually runs; `pg_isready -h 127.0.0.1 -p <approved-port>` returns exit 0; after verifying absence, create a fresh isolated test role/database; execute `psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p <approved-port> -U <test-role> -d <test-db> -tAc 'SELECT 1;'` with exit 0 and output exactly `1`; separately approved restart **only** that designated service and recheck SQL; cleanup only created test role/database with approval and confirm absence. No plaintext passwords in CLI args or GitHub. Reproducible Windows setup and GitHub Actions Linux PostgreSQL service are required for S0-A, but CI does not substitute for native P3-N evidence.
+
+**P3-N remains unrun and blocked** until explicit Founder approval; the S0-A coding gate remains HOLD. For P2-N.1 use the established DOCUMENT_WORKFLOW_PROTOCOL: concise evidence in a task-linked GitHub documentation branch/PR, substantial evidence in existing Dropbox `/SkillBot/work/task-15/`. Do not merge PR #2 without review.
