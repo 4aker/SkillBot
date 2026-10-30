@@ -126,3 +126,12 @@ The Engineering Lead acceptance proposal requires: the designated Windows Postgr
 - **Validation:** verify binary and Windows service after install. Separate Founder approval is required for P3-N test: connectivity, isolated test DB/role, `SELECT 1`, approved service restart, safe cleanup.
 
 **Approval boundary:** Founder must explicitly approve download and interactive installer launch, creation of the new Windows service/data directory, and use of port 5432. Do not install, reboot, modify Windows features or initiate S0-A coding solely because this proposal is written.
+
+
+## 9. Founder installation authorization (2026-10-31)
+
+**Founder explicitly approved** the native PostgreSQL 17 Windows installation proposal in §8: download the official Windows x64 installer, verify provenance/compatibility and absence of conflicting service/port, launch the **interactive installer** with Founder-entered password, create one new local PostgreSQL service/data cluster at the approved default location and restrict DB network access to loopback (`127.0.0.1`, port `5432` if free). This authorization is limited to the specified host preparation, not a blanket elevated-shell permission.
+
+**Execution conditions:** preserve existing user data; stop if any installed PostgreSQL instance, occupied port, incompatible installer, insufficient disk space, unexpected account/privilege request or deviation from approved scope is found. Do not record the postgres password, automate password entry or expose it in a command line. The Founder handles required installer GUI/UAC/password entry. Record observed installer version, service name, path, installed binary versions, non-secret configuration and any blockers. Respect `AGENTS.md` and `DOCUMENT_WORKFLOW_PROTOCOL.md`: substantive evidence in existing Dropbox Working Space, concise GitHub result via task-linked branch/PR. If the Harness cannot control the installer GUI, provide the official installer link and exact minimal Founder UI actions rather than claiming installation complete.
+
+**Not authorized:** Docker, WSL feature changes, unrelated system modifications/reboots, remote DB exposure, P3-N test database/role creation, service restart/cleanup or application coding S0-A. P3-N requires separate explicit Founder authorization after installation verification. Do not merge PR #2 without review.
