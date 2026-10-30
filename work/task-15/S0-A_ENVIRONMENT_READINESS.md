@@ -106,3 +106,12 @@ docker rm -f skillbot-s0a-preflight-pg
 ### Release decision and evidence handoff
 
 `ENVIRONMENT_READY` **only if** P1, P2 as required, and P3 all have documented PASS evidence; Product Lead then explicitly releases *S0-A only* under TASK-00015 §13. If any mandatory check FAIL/UNKNOWN, `S0-A HOLD`. Founder shares redacted PowerShell transcript, Docker engine/Compose versions, PostgreSQL `SELECT 1`, cleanup confirmation, and local Git status with Engineering Lead for review. Do not create Git branch, start app coding, modify Harness, install additional agents/skills or run any system changes merely because this document is updated.
+
+
+## Founder platform decision — P2 (2026-10-30)
+
+Founder chose **retain Windows 10** as the local development OS; do not propose or execute a Windows 11 upgrade as part of P2. This approves the OS target, **not** elevation, feature toggles, installations or reboots.
+
+Engineering Lead P1 review was recorded on PR #1. P1 remains FAIL, S0-A HOLD. P2 must start with compatibility/safety assessment of Windows 10 Pro 22H2 build 19045, WSL 2 and hardware virtualization (P1 CPU capability readings contradict HypervisorPresent), resource sufficiency and Docker Desktop support/licensing. Docker documentation lists build 19045 as an OS requirement but also limits Desktop support to Windows releases still within Microsoft's servicing timeline; Windows 10 mainstream support ended in October 2025. Do **not** assert current Docker Desktop support without resolving this servicing distinction, or install unsupported versions as a silent workaround. Possible ESU enrollment is not proof of Docker support. Before changing Windows features or installing anything, present the minimal safe remediation and seek explicit Founder approval for specific system operations.
+
+Full evidence retained in Dropbox `/SkillBot/work/task-15/TASK_00015_P1_ENVIRONMENT_PREFLIGHT_EVIDENCE.md`; concise evidence in PR #1. Continue normal DOCUMENT_WORKFLOW_PROTOCOL.md handoff. No P3 or coding permission implied.
