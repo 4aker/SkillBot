@@ -66,3 +66,8 @@ No changes to DEC-019, frozen BASE v1.0.0 F1–F7, task scope, S0 authorization 
 ## 6. Revision trigger
 
 Product Lead adjusts operational assignments from measured accepted work, availability, actual API spend and failure/rework rates. Significant new costs, role/authority changes or new automated routing require Founder authorization. This working policy can be revised without modifying immutable product BASE.
+
+
+## 7. Operational readiness update — 2026-10-30
+
+Founder confirmed that the DeepSeek API was purchased/connected and tested successfully with DeepSeek Harness. This supersedes the earlier *pending API connection* status in §§1–2; the policy, risk-first selection criteria, limits on critical tasks and independent review remain unchanged. Product Lead may now assign DeepSeek models when the exact name and reasoning setting are confirmed in Harness. No additional provider purchases are authorized by this readiness update.
