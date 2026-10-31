@@ -129,6 +129,7 @@ BEGIN
   RETURN NEW;
 END;
 $$;
+CREATE TRIGGER guest_identity_guard BEFORE UPDATE ON skillbot_s0.guest_sessions FOR EACH ROW EXECUTE FUNCTION skillbot_s0.guard_columns('id','created_at');
 CREATE TRIGGER skill_immutable BEFORE UPDATE OR DELETE ON skillbot_s0.selected_skill_refs FOR EACH ROW EXECUTE FUNCTION skillbot_s0.reject_mutation();
 CREATE TRIGGER target_immutable BEFORE UPDATE OR DELETE ON skillbot_s0.target_selections FOR EACH ROW EXECUTE FUNCTION skillbot_s0.reject_mutation();
 CREATE TRIGGER consent_immutable BEFORE UPDATE OR DELETE ON skillbot_s0.consent_receipts FOR EACH ROW EXECUTE FUNCTION skillbot_s0.reject_mutation();

@@ -72,6 +72,10 @@ export type AttemptResponse = z.infer<typeof AttemptResponseSchema>;
 export type SubmitAttemptResponse = z.infer<typeof SubmitAttemptResponseSchema>;
 export type EvidencePage = z.infer<typeof EvidencePageSchema>;
 export type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+export type AttemptHeaders = z.infer<typeof AttemptHeadersSchema>;
+export type EvidenceQuery = z.infer<typeof EvidenceQuerySchema>;
+export type JourneyParams = z.infer<typeof JourneyParamsSchema>;
+export type AttemptParams = z.infer<typeof AttemptParamsSchema>;
 
 export const contractSchemas = {SelectedSkillRef:SelectedSkillRefSchema,TargetSelection:TargetSelectionSchema,ActionScope:ActionScopeSchema,JourneyIntent:JourneyIntentSchema,OperationState:OperationStateSchema,EvidenceRecord:EvidenceRecordSchema,HealthResponse:HealthResponseSchema,CreateJourneyRequest:CreateJourneyRequestSchema,SelectJourneyRequest:SelectJourneyRequestSchema,JourneyResponse:JourneyResponseSchema,SubmitConsentRequest:SubmitConsentRequestSchema,ConsentReceiptResponse:ConsentReceiptResponseSchema,SubmitAttemptRequest:SubmitAttemptRequestSchema,AttemptHeaders:AttemptHeadersSchema,AttemptResponse:AttemptResponseSchema,SubmitAttemptResponse:SubmitAttemptResponseSchema,EvidenceQuery:EvidenceQuerySchema,EvidencePage:EvidencePageSchema,JourneyParams:JourneyParamsSchema,AttemptParams:AttemptParamsSchema,ErrorResponse:ErrorResponseSchema};
 export function contractSnapshot() {

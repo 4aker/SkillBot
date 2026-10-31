@@ -59,6 +59,8 @@ test('PostgreSQL17 restricted migration and data-integrity suite', async(t)=>{
       await expectSqlState(()=>insert(c,'consent_receipts',receiptRow({actor:'USER'})),'23514');
       await expectSqlState(()=>insert(c,'attempts',attemptRow({request_fingerprint:Buffer.alloc(1)})),'23514');
       await expectSqlState(()=>insert(c,'attempts',attemptRow({idempotency_key:'bad key'})),'23514');
+      await expectSqlState(()=>insert(c,'attempts',attemptRow({operation_state:'INSTALLED'})),'23514');
+      await expectSqlState(()=>insert(c,'attempts',attemptRow({action:null})),'23502');
     });
     await t.test('immutable records, changed journey selection does not rewrite consent',async()=>{
       for(const [table,key,value] of [['selected_skill_refs','revision','2'],['target_selections','surface','OTHER'],['consent_receipts','policy_version','changed']]){
@@ -69,6 +71,7 @@ test('PostgreSQL17 restricted migration and data-integrity suite', async(t)=>{
       assert.equal((await c.query('SELECT selected_skill_revision FROM skillbot_s0.consent_receipts WHERE id=$1',[ids.consent])).rows[0].selected_skill_revision,'1');
       await expectSqlState(()=>c.query('UPDATE skillbot_s0.attempts SET request_fingerprint=$1 WHERE id=$2',[Buffer.alloc(32,2),ids.attempt]),'23514');
       await expectSqlState(()=>c.query('UPDATE skillbot_s0.journeys SET owner_session_id=$1 WHERE id=$2',[ids.other,ids.journey]),'23514');
+      await expectSqlState(()=>c.query('UPDATE skillbot_s0.guest_sessions SET id=$1 WHERE id=$2',[randomUUID(),ids.owner]),'23514');
       await c.query('UPDATE skillbot_s0.attempts SET mock_effect_recorded_at=$1 WHERE id=$2',[time,ids.attempt]);
       await expectSqlState(()=>c.query('UPDATE skillbot_s0.attempts SET mock_effect_recorded_at=NULL WHERE id=$1',[ids.attempt]),'23514');
     });

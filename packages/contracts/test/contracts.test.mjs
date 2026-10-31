@@ -40,6 +40,15 @@ test('bounded evidence never implies complete history or verified installation',
   assert(c.AttemptResponseSchema.safeParse({...attempt,operationState:'FINISHED',evidence:[evidence]}).success);
   for(const value of [{...attempt,operationState:'UNVERIFIED'},{...attempt,operationState:'INSTALLED'},{...attempt,evidenceQualification:'VERIFIED'},{...attempt,evidence:[{...evidence,claim:'INSTALLED'}]},{...attempt,evidence:[{...evidence,qualification:'VERIFIED'}]},{...attempt,evidence:[...page,evidence]},{...attempt,evidence:[page[1],page[0]]}])assert(!c.AttemptResponseSchema.safeParse(value).success);
 });
+test('version-1 fingerprint input golden tuple (test specification only, no handler)',()=>{
+  const tuple = (journeyId,request) => JSON.stringify([1,journeyId,request.consentReceiptId,request.scope.selectedSkill.fixture,request.scope.selectedSkill.id,request.scope.selectedSkill.revision,request.scope.target.fixture,request.scope.target.product,request.scope.target.surface,request.scope.target.method,request.scope.actor,request.scope.action]);
+  const request=examples.SubmitAttemptRequest;
+  const golden='[1,"10000000-0000-4000-8000-000000000001","10000000-0000-4000-8000-000000000001",true,"fixture:example","1",true,"S0_MOCK","TEST_SURFACE","MOCK","MOCK","MOCK_CONNECT"]';
+  assert.equal(tuple(id,request),golden);
+  assert.equal(tuple(id,{scope:request.scope,consentReceiptId:request.consentReceiptId}),golden);
+  for(const value of [{...request,consentReceiptId:'10000000-0000-4000-8000-000000000002'},{...request,scope:{...scope,selectedSkill:{...scope.selectedSkill,revision:'2'}}},{...request,scope:{...scope,target:{...scope.target,surface:'FUTURE_SCOPE'}}}])assert.notEqual(tuple(id,value),golden);
+  assert.notEqual(tuple('10000000-0000-4000-8000-000000000002',request),golden);
+});
 test('time, pagination, errors and existing health compatibility',()=>{
   for(const status of ['ok','degraded'])assert(c.HealthResponseSchema.safeParse({...examples.HealthResponse,status,db:status==='ok'?'up':'down'}).success);
   for(const value of ['infinity','2026-02-30T00:00:00.000Z',42,new Date()])assert(!c.TimestampSchema.safeParse(value).success);
