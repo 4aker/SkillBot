@@ -197,3 +197,12 @@ Founder уточнил, что `BASE v1.0.0` — первый утверждён
 - **Темы:** обязательный Risk-first Model Assignment Policy; P3-N native PostgreSQL environment gate; Engineering Lead S0-A brief; DeepSeek Harness bootstrap; Founder-authorized app DB/role; CI, Chromium UI и Windows `npm run dev` проверки; Engineering Lead final TECHNICAL PASS; Product Lead S0-A ACCEPTED; Founder-approved merge PR #5.
 - **Решения:** S0-A завершён и объединён в `main` (PR #5; merge commit `6aaafd5365b177de185dee9c1a5a5065af86598d`); S0-B не утверждён и не запускался. Exact фактический model/reasoning требует Founder UI-подтверждения; CMD wrapper — не блокирующее DX-замечание.
 - **Связи:** [TASK-00015](../../work/task-15/README.md), [PR #5](https://github.com/4aker/SkillBot/pull/5), [Model Assignment Policy](../governance/MODEL_ASSIGNMENT_POLICY.md), CONV-20261030-24; полные инженерные доказательства `/SkillBot/work/task-15/TASK_00015_S0A_IMPLEMENTATION_EVIDENCE.md`.
+
+
+## CONV-20261031-26 — S0-B delivery, security, Dropbox retention and next gate (31.10.2026)
+
+- **Тип / статус:** `SESSION_LOG_ARCHIVED` — смысловой журнал Founder ↔ Product Lead, сохранён в Dropbox Paper и прочитан обратно; не дословная стенограмма отдельных чатов/терминала.
+- **Dropbox:** `/SkillBot/conversations/CONV-20261031-26_S0B_SESSION_LOG.paper`; [открыть](https://www.dropbox.com/scl/fi/syok1m6v2jq1y9toswmte/CONV-20261031-26_S0B_SESSION_LOG.paper?rlkey=wvyk8o6b2v58zspgkipd459k1&dl=0); file ID `id:8W9EsYZcSh4AAAAAAAAAjg`.
+- **Темы:** TASK-00015 S0-B Engineering Brief; risk-first Codex `gpt-6.1-sol` High; schema/DTO matrix and two Engineering Lead corrections; B1–B3 SQL/contract/CI; Multer production remediation, residual dev vulnerabilities; scope-limited exception through 2026-11-07; Dropbox evidence ZIP verification; Founder browser smoke; S0-B PR #6 accepted and merged.
+- **Принято:** S0-B accepted for local trusted-input development/CI and merged into `main` as `a911168a96dfae3e210f5a7ffe7c45abd1bdf631`. Residual 2 critical/12 moderate remain unresolved; permanent local `skillbot_s0_dev` DDL not authorized. S0-C is next candidate, **not yet authorized for coding**.
+- **Связи:** [TASK-00015](../../work/task-15/README.md) §§20–24, [PR #6](https://github.com/4aker/SkillBot/pull/6), [Model Assignment Policy](../governance/MODEL_ASSIGNMENT_POLICY.md), CONV-20261031-25; Dropbox `/SkillBot/work/task-15/` reports and ZIP.
