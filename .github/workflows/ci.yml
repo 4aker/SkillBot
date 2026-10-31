@@ -55,6 +55,20 @@ jobs:
       - name: Install dependencies (lockfile)
         run: npm ci
 
+      - name: Dependency security evidence (production gate; full residuals retained)
+        run: |
+          mkdir -p test-results
+          set +e
+          npm audit --json > test-results/npm-audit-full.json
+          full_exit=$?
+          npm audit --omit=dev --json > test-results/npm-audit-production.json
+          production_exit=$?
+          set -e
+          printf 'full_audit_exit=%s\nproduction_audit_exit=%s\n' "$full_exit" "$production_exit" > test-results/audit-exit-codes.txt
+          npm ls @nestjs/platform-express multer vitest @vitest/mocker tinypool eslint minimatch typescript-eslint --all > test-results/dependency-paths.txt
+          node -e "const a=require('./test-results/npm-audit-full.json'); if(a.auditReportVersion!==2||!a.metadata) process.exit(1); console.log('Residual full audit:',a.metadata.vulnerabilities)"
+          test "$production_exit" -eq 0
+
       - name: Lint
         run: npm run lint
 
