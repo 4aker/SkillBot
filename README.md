@@ -94,10 +94,12 @@ Get-Service postgresql-x64-17
 `npm ci` → lint → typecheck → unit tests → build → API health request against the real CI database.
 CI never deploys and uses fixture-only credentials.
 
-## Scope boundaries (S0-A)
+## S0-B foundation (review pending)
 
-Included: workspace scaffold, Web shell, API health with real DB query, contracts scaffold, CI, this runbook.
-Not included (S0-B–H): domain services, ORM migrations, authentication, consent, evidence, outbox/worker,
-Inspector, Skill discovery or installation flows.
+B1 adds schema-only SQL up/down and a fail-closed CI-only migration runner; B2 adds strict runtime transport schemas, inferred types and snapshots; B3 adds offline/negative tests and disposable PostgreSQL 17 constraint/concurrency/rollback CI. See [database safety / Windows runbook](packages/database/README.md) and [contracts/versioning](packages/contracts/README.md).
+
+**Do not apply migrations to local `skillbot_s0_dev`, change its grants or remove its data.** This implementation authorizes no local persistent DDL. Database integration runs only in explicitly opted-in disposable GitHub CI; `npm test` stays offline. No startup migration or local `.env` migration loader exists.
+
+S0-C–H remain unimplemented: guest/session authorization, fixture workflows, consent processing, operation handlers, worker/fencing, restore/status and full E2E. The existing health endpoint is unchanged; proposed transport shapes are not working routes. No production readiness or real installation is claimed.
 
 Governance and task context: `AGENTS.md`, `work/task-15/README.md`, `work/task-15/S0-A_IMPLEMENTATION_BRIEF.md`.

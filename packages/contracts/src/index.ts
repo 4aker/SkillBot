@@ -1,8 +1,6 @@
 /**
- * S0-A shared API contracts (scaffold only).
- *
- * Only the minimal health contract is defined in S0-A. Domain contracts,
- * versioning policy and generated clients belong to S0-B and later.
+ * Versioned S0-B transport contracts. Shapes only; no endpoints or behaviors.
+ * The S0-A health type and endpoint remain backward compatible.
  */
 
 export type HealthStatus = 'ok' | 'degraded';
@@ -22,3 +20,5 @@ export interface HealthResponse {
 }
 
 export const HEALTH_ENDPOINT = '/api/v1/health';
+
+export * from './schemas.js';

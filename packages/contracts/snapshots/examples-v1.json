@@ -1,0 +1,247 @@
+{
+  "SelectedSkillRef": {
+    "fixture": true,
+    "id": "fixture:example",
+    "revision": "1"
+  },
+  "TargetSelection": {
+    "fixture": true,
+    "product": "S0_MOCK",
+    "surface": "TEST_SURFACE",
+    "method": "MOCK"
+  },
+  "ActionScope": {
+    "selectedSkill": {
+      "fixture": true,
+      "id": "fixture:example",
+      "revision": "1"
+    },
+    "target": {
+      "fixture": true,
+      "product": "S0_MOCK",
+      "surface": "TEST_SURFACE",
+      "method": "MOCK"
+    },
+    "actor": "MOCK",
+    "action": "MOCK_CONNECT"
+  },
+  "JourneyIntent": {
+    "entryPath": "A",
+    "intent": "Synthetic example only"
+  },
+  "OperationState": "OUTCOME_UNKNOWN",
+  "EvidenceRecord": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "source": "MOCK_ADAPTER",
+    "claim": "OUTCOME_UNKNOWN",
+    "qualification": "UNVERIFIED",
+    "occurredAt": "2026-10-31T00:00:00.000Z",
+    "recordedAt": "2026-10-31T00:00:00.000Z"
+  },
+  "HealthResponse": {
+    "status": "ok",
+    "db": "up",
+    "service": "skillbot-api",
+    "checkedAt": "2026-10-31T00:00:00.000Z"
+  },
+  "CreateJourneyRequest": {
+    "entryPath": "B",
+    "knownSkill": {
+      "kind": "URL",
+      "value": "https://example.invalid/fixture"
+    }
+  },
+  "SelectJourneyRequest": {
+    "selectedSkill": {
+      "fixture": true,
+      "id": "fixture:example",
+      "revision": "1"
+    },
+    "target": {
+      "fixture": true,
+      "product": "S0_MOCK",
+      "surface": "TEST_SURFACE",
+      "method": "MOCK"
+    }
+  },
+  "JourneyResponse": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "intent": {
+      "entryPath": "B",
+      "knownSkill": {
+        "kind": "IDENTITY",
+        "value": "Synthetic example"
+      }
+    },
+    "selectedSkill": null,
+    "target": null,
+    "createdAt": "2026-10-31T00:00:00.000Z",
+    "updatedAt": "2026-10-31T00:00:00.000Z"
+  },
+  "SubmitConsentRequest": {
+    "scope": {
+      "selectedSkill": {
+        "fixture": true,
+        "id": "fixture:example",
+        "revision": "1"
+      },
+      "target": {
+        "fixture": true,
+        "product": "S0_MOCK",
+        "surface": "TEST_SURFACE",
+        "method": "MOCK"
+      },
+      "actor": "MOCK",
+      "action": "MOCK_CONNECT"
+    },
+    "policyVersion": "s0-test-1",
+    "accepted": true
+  },
+  "ConsentReceiptResponse": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "journeyId": "10000000-0000-4000-8000-000000000001",
+    "scope": {
+      "selectedSkill": {
+        "fixture": true,
+        "id": "fixture:example",
+        "revision": "1"
+      },
+      "target": {
+        "fixture": true,
+        "product": "S0_MOCK",
+        "surface": "TEST_SURFACE",
+        "method": "MOCK"
+      },
+      "actor": "MOCK",
+      "action": "MOCK_CONNECT"
+    },
+    "policyVersion": "s0-test-1",
+    "grantedAt": "2026-10-31T00:00:00.000Z",
+    "expiresAt": "2026-10-31T01:00:00.000Z"
+  },
+  "SubmitAttemptRequest": {
+    "consentReceiptId": "10000000-0000-4000-8000-000000000001",
+    "scope": {
+      "selectedSkill": {
+        "fixture": true,
+        "id": "fixture:example",
+        "revision": "1"
+      },
+      "target": {
+        "fixture": true,
+        "product": "S0_MOCK",
+        "surface": "TEST_SURFACE",
+        "method": "MOCK"
+      },
+      "actor": "MOCK",
+      "action": "MOCK_CONNECT"
+    }
+  },
+  "AttemptHeaders": {
+    "Idempotency-Key": "fixture-key_1"
+  },
+  "AttemptResponse": {
+    "id": "10000000-0000-4000-8000-000000000001",
+    "journeyId": "10000000-0000-4000-8000-000000000001",
+    "consentReceiptId": "10000000-0000-4000-8000-000000000001",
+    "scope": {
+      "selectedSkill": {
+        "fixture": true,
+        "id": "fixture:example",
+        "revision": "1"
+      },
+      "target": {
+        "fixture": true,
+        "product": "S0_MOCK",
+        "surface": "TEST_SURFACE",
+        "method": "MOCK"
+      },
+      "actor": "MOCK",
+      "action": "MOCK_CONNECT"
+    },
+    "operationState": "OUTCOME_UNKNOWN",
+    "evidenceQualification": "UNVERIFIED",
+    "createdAt": "2026-10-31T00:00:00.000Z",
+    "updatedAt": "2026-10-31T00:00:00.000Z",
+    "evidence": []
+  },
+  "SubmitAttemptResponse": {
+    "attempt": {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "journeyId": "10000000-0000-4000-8000-000000000001",
+      "consentReceiptId": "10000000-0000-4000-8000-000000000001",
+      "scope": {
+        "selectedSkill": {
+          "fixture": true,
+          "id": "fixture:example",
+          "revision": "1"
+        },
+        "target": {
+          "fixture": true,
+          "product": "S0_MOCK",
+          "surface": "TEST_SURFACE",
+          "method": "MOCK"
+        },
+        "actor": "MOCK",
+        "action": "MOCK_CONNECT"
+      },
+      "operationState": "OUTCOME_UNKNOWN",
+      "evidenceQualification": "UNVERIFIED",
+      "createdAt": "2026-10-31T00:00:00.000Z",
+      "updatedAt": "2026-10-31T00:00:00.000Z",
+      "evidence": []
+    },
+    "disposition": "CREATED"
+  },
+  "EvidenceQuery": {
+    "limit": 20
+  },
+  "EvidencePage": {
+    "attemptId": "10000000-0000-4000-8000-000000000001",
+    "scope": {
+      "selectedSkill": {
+        "fixture": true,
+        "id": "fixture:example",
+        "revision": "1"
+      },
+      "target": {
+        "fixture": true,
+        "product": "S0_MOCK",
+        "surface": "TEST_SURFACE",
+        "method": "MOCK"
+      },
+      "actor": "MOCK",
+      "action": "MOCK_CONNECT"
+    },
+    "items": [
+      {
+        "id": "10000000-0000-4000-8000-000000000001",
+        "source": "MOCK_ADAPTER",
+        "claim": "OUTCOME_UNKNOWN",
+        "qualification": "UNVERIFIED",
+        "occurredAt": "2026-10-31T00:00:00.000Z",
+        "recordedAt": "2026-10-31T00:00:00.000Z"
+      }
+    ],
+    "nextCursor": null
+  },
+  "JourneyParams": {
+    "journeyId": "10000000-0000-4000-8000-000000000001"
+  },
+  "AttemptParams": {
+    "attemptId": "10000000-0000-4000-8000-000000000001"
+  },
+  "ErrorResponse": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "Invalid request",
+      "requestId": "10000000-0000-4000-8000-000000000001",
+      "issues": [
+        {
+          "path": "scope.actor",
+          "code": "INVALID_VALUE"
+        }
+      ]
+    }
+  }
+}

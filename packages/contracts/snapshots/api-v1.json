@@ -1,0 +1,1602 @@
+{
+  "apiVersion": "/api/v1",
+  "schemas": {
+    "SelectedSkillRef": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "fixture": {
+          "type": "boolean",
+          "const": true
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "fixture",
+        "id",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "TargetSelection": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "fixture": {
+          "type": "boolean",
+          "const": true
+        },
+        "product": {
+          "type": "string",
+          "const": "S0_MOCK"
+        },
+        "surface": {
+          "type": "string",
+          "const": "TEST_SURFACE"
+        },
+        "method": {
+          "type": "string",
+          "const": "MOCK"
+        }
+      },
+      "required": [
+        "fixture",
+        "product",
+        "surface",
+        "method"
+      ],
+      "additionalProperties": false
+    },
+    "ActionScope": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "selectedSkill": {
+          "type": "object",
+          "properties": {
+            "fixture": {
+              "type": "boolean",
+              "const": true
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "fixture",
+            "id",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "fixture": {
+              "type": "boolean",
+              "const": true
+            },
+            "product": {
+              "type": "string",
+              "const": "S0_MOCK"
+            },
+            "surface": {
+              "type": "string",
+              "const": "TEST_SURFACE"
+            },
+            "method": {
+              "type": "string",
+              "const": "MOCK"
+            }
+          },
+          "required": [
+            "fixture",
+            "product",
+            "surface",
+            "method"
+          ],
+          "additionalProperties": false
+        },
+        "actor": {
+          "type": "string",
+          "const": "MOCK"
+        },
+        "action": {
+          "type": "string",
+          "const": "MOCK_CONNECT"
+        }
+      },
+      "required": [
+        "selectedSkill",
+        "target",
+        "actor",
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "JourneyIntent": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "const": "A"
+            },
+            "intent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "entryPath",
+            "intent"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "const": "B"
+            },
+            "knownSkill": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "IDENTITY"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "URL"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "entryPath",
+            "knownSkill"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "OperationState": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "string",
+      "enum": [
+        "QUEUED",
+        "RUNNING",
+        "USER_ACTION_PENDING",
+        "FINISHED",
+        "FAILED",
+        "OUTCOME_UNKNOWN"
+      ]
+    },
+    "EvidenceRecord": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "source": {
+          "type": "string",
+          "const": "MOCK_ADAPTER"
+        },
+        "claim": {
+          "type": "string",
+          "enum": [
+            "ATTEMPT_RECORDED",
+            "MOCK_EFFECT_RECORDED",
+            "OUTCOME_UNKNOWN"
+          ]
+        },
+        "qualification": {
+          "type": "string",
+          "const": "UNVERIFIED"
+        },
+        "occurredAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "claim",
+        "qualification",
+        "occurredAt",
+        "recordedAt"
+      ],
+      "additionalProperties": false
+    },
+    "HealthResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "ok",
+            "degraded"
+          ]
+        },
+        "db": {
+          "type": "string",
+          "enum": [
+            "up",
+            "down"
+          ]
+        },
+        "service": {
+          "type": "string",
+          "const": "skillbot-api"
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        }
+      },
+      "required": [
+        "status",
+        "db",
+        "service",
+        "checkedAt"
+      ],
+      "additionalProperties": false
+    },
+    "CreateJourneyRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "const": "A"
+            },
+            "intent": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "entryPath",
+            "intent"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "const": "B"
+            },
+            "knownSkill": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "IDENTITY"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "const": "URL"
+                    },
+                    "value": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "required": [
+            "entryPath",
+            "knownSkill"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SelectJourneyRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "selectedSkill": {
+          "type": "object",
+          "properties": {
+            "fixture": {
+              "type": "boolean",
+              "const": true
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "required": [
+            "fixture",
+            "id",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        "target": {
+          "type": "object",
+          "properties": {
+            "fixture": {
+              "type": "boolean",
+              "const": true
+            },
+            "product": {
+              "type": "string",
+              "const": "S0_MOCK"
+            },
+            "surface": {
+              "type": "string",
+              "const": "TEST_SURFACE"
+            },
+            "method": {
+              "type": "string",
+              "const": "MOCK"
+            }
+          },
+          "required": [
+            "fixture",
+            "product",
+            "surface",
+            "method"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "selectedSkill",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "JourneyResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "intent": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "entryPath": {
+                  "type": "string",
+                  "const": "A"
+                },
+                "intent": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "entryPath",
+                "intent"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "entryPath": {
+                  "type": "string",
+                  "const": "B"
+                },
+                "knownSkill": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "IDENTITY"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "kind": {
+                          "type": "string",
+                          "const": "URL"
+                        },
+                        "value": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 2000
+                        }
+                      },
+                      "required": [
+                        "kind",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "entryPath",
+                "knownSkill"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "selectedSkill": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "fixture",
+                "id",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "product": {
+                  "type": "string",
+                  "const": "S0_MOCK"
+                },
+                "surface": {
+                  "type": "string",
+                  "const": "TEST_SURFACE"
+                },
+                "method": {
+                  "type": "string",
+                  "const": "MOCK"
+                }
+              },
+              "required": [
+                "fixture",
+                "product",
+                "surface",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        }
+      },
+      "required": [
+        "id",
+        "intent",
+        "selectedSkill",
+        "target",
+        "createdAt",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "SubmitConsentRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "scope": {
+          "type": "object",
+          "properties": {
+            "selectedSkill": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "fixture",
+                "id",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "product": {
+                  "type": "string",
+                  "const": "S0_MOCK"
+                },
+                "surface": {
+                  "type": "string",
+                  "const": "TEST_SURFACE"
+                },
+                "method": {
+                  "type": "string",
+                  "const": "MOCK"
+                }
+              },
+              "required": [
+                "fixture",
+                "product",
+                "surface",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "actor": {
+              "type": "string",
+              "const": "MOCK"
+            },
+            "action": {
+              "type": "string",
+              "const": "MOCK_CONNECT"
+            }
+          },
+          "required": [
+            "selectedSkill",
+            "target",
+            "actor",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "accepted": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "scope",
+        "policyVersion",
+        "accepted"
+      ],
+      "additionalProperties": false
+    },
+    "ConsentReceiptResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "journeyId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "selectedSkill": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "fixture",
+                "id",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "product": {
+                  "type": "string",
+                  "const": "S0_MOCK"
+                },
+                "surface": {
+                  "type": "string",
+                  "const": "TEST_SURFACE"
+                },
+                "method": {
+                  "type": "string",
+                  "const": "MOCK"
+                }
+              },
+              "required": [
+                "fixture",
+                "product",
+                "surface",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "actor": {
+              "type": "string",
+              "const": "MOCK"
+            },
+            "action": {
+              "type": "string",
+              "const": "MOCK_CONNECT"
+            }
+          },
+          "required": [
+            "selectedSkill",
+            "target",
+            "actor",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        "policyVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        }
+      },
+      "required": [
+        "id",
+        "journeyId",
+        "scope",
+        "policyVersion",
+        "grantedAt",
+        "expiresAt"
+      ],
+      "additionalProperties": false
+    },
+    "SubmitAttemptRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "consentReceiptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "selectedSkill": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "fixture",
+                "id",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "product": {
+                  "type": "string",
+                  "const": "S0_MOCK"
+                },
+                "surface": {
+                  "type": "string",
+                  "const": "TEST_SURFACE"
+                },
+                "method": {
+                  "type": "string",
+                  "const": "MOCK"
+                }
+              },
+              "required": [
+                "fixture",
+                "product",
+                "surface",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "actor": {
+              "type": "string",
+              "const": "MOCK"
+            },
+            "action": {
+              "type": "string",
+              "const": "MOCK_CONNECT"
+            }
+          },
+          "required": [
+            "selectedSkill",
+            "target",
+            "actor",
+            "action"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "consentReceiptId",
+        "scope"
+      ],
+      "additionalProperties": false
+    },
+    "AttemptHeaders": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "Idempotency-Key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_-]+$"
+        }
+      },
+      "required": [
+        "Idempotency-Key"
+      ],
+      "additionalProperties": false
+    },
+    "AttemptResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "journeyId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "consentReceiptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "selectedSkill": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "fixture",
+                "id",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "product": {
+                  "type": "string",
+                  "const": "S0_MOCK"
+                },
+                "surface": {
+                  "type": "string",
+                  "const": "TEST_SURFACE"
+                },
+                "method": {
+                  "type": "string",
+                  "const": "MOCK"
+                }
+              },
+              "required": [
+                "fixture",
+                "product",
+                "surface",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "actor": {
+              "type": "string",
+              "const": "MOCK"
+            },
+            "action": {
+              "type": "string",
+              "const": "MOCK_CONNECT"
+            }
+          },
+          "required": [
+            "selectedSkill",
+            "target",
+            "actor",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        "operationState": {
+          "type": "string",
+          "enum": [
+            "QUEUED",
+            "RUNNING",
+            "USER_ACTION_PENDING",
+            "FINISHED",
+            "FAILED",
+            "OUTCOME_UNKNOWN"
+          ]
+        },
+        "evidenceQualification": {
+          "type": "string",
+          "const": "UNVERIFIED"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+        },
+        "evidence": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "source": {
+                "type": "string",
+                "const": "MOCK_ADAPTER"
+              },
+              "claim": {
+                "type": "string",
+                "enum": [
+                  "ATTEMPT_RECORDED",
+                  "MOCK_EFFECT_RECORDED",
+                  "OUTCOME_UNKNOWN"
+                ]
+              },
+              "qualification": {
+                "type": "string",
+                "const": "UNVERIFIED"
+              },
+              "occurredAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              "recordedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "claim",
+              "qualification",
+              "occurredAt",
+              "recordedAt"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "id",
+        "journeyId",
+        "consentReceiptId",
+        "scope",
+        "operationState",
+        "evidenceQualification",
+        "createdAt",
+        "updatedAt",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "SubmitAttemptResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attempt": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "journeyId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "consentReceiptId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "scope": {
+              "type": "object",
+              "properties": {
+                "selectedSkill": {
+                  "type": "object",
+                  "properties": {
+                    "fixture": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "revision": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  },
+                  "required": [
+                    "fixture",
+                    "id",
+                    "revision"
+                  ],
+                  "additionalProperties": false
+                },
+                "target": {
+                  "type": "object",
+                  "properties": {
+                    "fixture": {
+                      "type": "boolean",
+                      "const": true
+                    },
+                    "product": {
+                      "type": "string",
+                      "const": "S0_MOCK"
+                    },
+                    "surface": {
+                      "type": "string",
+                      "const": "TEST_SURFACE"
+                    },
+                    "method": {
+                      "type": "string",
+                      "const": "MOCK"
+                    }
+                  },
+                  "required": [
+                    "fixture",
+                    "product",
+                    "surface",
+                    "method"
+                  ],
+                  "additionalProperties": false
+                },
+                "actor": {
+                  "type": "string",
+                  "const": "MOCK"
+                },
+                "action": {
+                  "type": "string",
+                  "const": "MOCK_CONNECT"
+                }
+              },
+              "required": [
+                "selectedSkill",
+                "target",
+                "actor",
+                "action"
+              ],
+              "additionalProperties": false
+            },
+            "operationState": {
+              "type": "string",
+              "enum": [
+                "QUEUED",
+                "RUNNING",
+                "USER_ACTION_PENDING",
+                "FINISHED",
+                "FAILED",
+                "OUTCOME_UNKNOWN"
+              ]
+            },
+            "evidenceQualification": {
+              "type": "string",
+              "const": "UNVERIFIED"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "updatedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+            },
+            "evidence": {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "source": {
+                    "type": "string",
+                    "const": "MOCK_ADAPTER"
+                  },
+                  "claim": {
+                    "type": "string",
+                    "enum": [
+                      "ATTEMPT_RECORDED",
+                      "MOCK_EFFECT_RECORDED",
+                      "OUTCOME_UNKNOWN"
+                    ]
+                  },
+                  "qualification": {
+                    "type": "string",
+                    "const": "UNVERIFIED"
+                  },
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                  },
+                  "recordedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+                  }
+                },
+                "required": [
+                  "id",
+                  "source",
+                  "claim",
+                  "qualification",
+                  "occurredAt",
+                  "recordedAt"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "id",
+            "journeyId",
+            "consentReceiptId",
+            "scope",
+            "operationState",
+            "evidenceQualification",
+            "createdAt",
+            "updatedAt",
+            "evidence"
+          ],
+          "additionalProperties": false
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "REUSED"
+          ]
+        }
+      },
+      "required": [
+        "attempt",
+        "disposition"
+      ],
+      "additionalProperties": false
+    },
+    "EvidenceQuery": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "limit": {
+          "default": 20,
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "limit"
+      ],
+      "additionalProperties": false
+    },
+    "EvidencePage": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "scope": {
+          "type": "object",
+          "properties": {
+            "selectedSkill": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "revision": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "required": [
+                "fixture",
+                "id",
+                "revision"
+              ],
+              "additionalProperties": false
+            },
+            "target": {
+              "type": "object",
+              "properties": {
+                "fixture": {
+                  "type": "boolean",
+                  "const": true
+                },
+                "product": {
+                  "type": "string",
+                  "const": "S0_MOCK"
+                },
+                "surface": {
+                  "type": "string",
+                  "const": "TEST_SURFACE"
+                },
+                "method": {
+                  "type": "string",
+                  "const": "MOCK"
+                }
+              },
+              "required": [
+                "fixture",
+                "product",
+                "surface",
+                "method"
+              ],
+              "additionalProperties": false
+            },
+            "actor": {
+              "type": "string",
+              "const": "MOCK"
+            },
+            "action": {
+              "type": "string",
+              "const": "MOCK_CONNECT"
+            }
+          },
+          "required": [
+            "selectedSkill",
+            "target",
+            "actor",
+            "action"
+          ],
+          "additionalProperties": false
+        },
+        "items": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "source": {
+                "type": "string",
+                "const": "MOCK_ADAPTER"
+              },
+              "claim": {
+                "type": "string",
+                "enum": [
+                  "ATTEMPT_RECORDED",
+                  "MOCK_EFFECT_RECORDED",
+                  "OUTCOME_UNKNOWN"
+                ]
+              },
+              "qualification": {
+                "type": "string",
+                "const": "UNVERIFIED"
+              },
+              "occurredAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              },
+              "recordedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d\\.\\d{3}(?:Z))$"
+              }
+            },
+            "required": [
+              "id",
+              "source",
+              "claim",
+              "qualification",
+              "occurredAt",
+              "recordedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "nextCursor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "attemptId",
+        "scope",
+        "items",
+        "nextCursor"
+      ],
+      "additionalProperties": false
+    },
+    "JourneyParams": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "journeyId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
+      },
+      "required": [
+        "journeyId"
+      ],
+      "additionalProperties": false
+    },
+    "AttemptParams": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        }
+      },
+      "required": [
+        "attemptId"
+      ],
+      "additionalProperties": false
+    },
+    "ErrorResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "enum": [
+                "VALIDATION_ERROR",
+                "SESSION_REQUIRED",
+                "REQUEST_FORBIDDEN",
+                "RESOURCE_NOT_FOUND",
+                "IDEMPOTENCY_CONFLICT",
+                "SCOPE_MISMATCH",
+                "CONSENT_INVALID",
+                "INTERNAL_ERROR",
+                "SERVICE_UNAVAILABLE"
+              ]
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "requestId": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            },
+            "issues": {
+              "maxItems": 20,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "code": {
+                    "type": "string",
+                    "enum": [
+                      "INVALID_TYPE",
+                      "INVALID_VALUE",
+                      "REQUIRED",
+                      "UNKNOWN_FIELD",
+                      "OUT_OF_RANGE"
+                    ]
+                  }
+                },
+                "required": [
+                  "path",
+                  "code"
+                ],
+                "additionalProperties": false
+              }
+            }
+          },
+          "required": [
+            "code",
+            "message",
+            "requestId"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "error"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "refinements": [
+    "UTC millisecond timestamps",
+    "expiry > grant; updatedAt >= createdAt",
+    "evidence occurredAt <= recordedAt; pages ordered by recordedAt,id",
+    "nonblank/no NUL bounded strings; synthetic fixture ID prefix",
+    "inert HTTP(S) URL without userinfo",
+    "bounded evidence is not global history; no verified S0 claims"
+  ]
+}
