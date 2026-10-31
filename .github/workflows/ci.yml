@@ -67,6 +67,47 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Prepare disposable S0 PostgreSQL 17 least-privilege identities
+        env:
+          PGPASSWORD: ci_fixture_only
+        run: |
+          psql -h 127.0.0.1 -U skillbot_ci -d skillbot_ci -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE s0_migrator LOGIN PASSWORD 's0_disposable_fixture_only' NOSUPERUSER NOCREATEDB NOCREATEROLE;
+          CREATE DATABASE skillbot_s0_ci;
+          REVOKE ALL ON DATABASE skillbot_s0_ci FROM PUBLIC;
+          GRANT CONNECT, CREATE ON DATABASE skillbot_s0_ci TO s0_migrator;
+          SQL
+          psql -h 127.0.0.1 -U skillbot_ci -d skillbot_s0_ci -v ON_ERROR_STOP=1 <<'SQL'
+          REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+          CREATE TABLE public.unrelated_sentinel(value text NOT NULL);
+          INSERT INTO public.unrelated_sentinel VALUES ('preserve-me');
+          GRANT USAGE ON SCHEMA public TO s0_migrator;
+          GRANT SELECT ON public.unrelated_sentinel TO s0_migrator;
+          SQL
+
+      - name: S0 migrations up / constraints / concurrency / down / up (CI only)
+        env:
+          S0_DB_EXECUTION: DISPOSABLE_CI
+          S0_PGHOST: 127.0.0.1
+          S0_PGPORT: '5432'
+          S0_PGDATABASE: skillbot_s0_ci
+          S0_PGUSER: s0_migrator
+          S0_PGPASSWORD: s0_disposable_fixture_only
+        run: |
+          mkdir -p test-results
+          set -o pipefail
+          npm run test:integration --workspace @skillbot/database 2>&1 | tee test-results/postgres17.tap
+          npm run migrate --workspace @skillbot/database -- status
+
+      - name: Retain sanitized schema / privileges / migration test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: s0b-postgres17-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 30
+
       - name: API health against real PostgreSQL (CI service container)
         run: |
           node apps/api/dist/main.js &
