@@ -14,6 +14,10 @@ permissions:
 
 jobs:
   quality:
+    # Dedicated C1 config PR must never trigger this legacy credential-bearing job.
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.ref != 'ci/task-15-c1-runtime-review'
     name: lint / typecheck / test / build / api-db
     runs-on: ubuntu-latest
     timeout-minutes: 20
