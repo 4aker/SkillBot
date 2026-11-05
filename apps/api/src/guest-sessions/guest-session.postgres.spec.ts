@@ -1,5 +1,5 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
 import type { DbService } from '../db/db.service';
 import { GuestSessionRepository } from './guest-session.repository';
@@ -81,24 +81,72 @@ suite('C1 real PostgreSQL17 critical negatives — NOT RUN until approved dispos
     const old = digest(), next = digest();
     const created = await repo.create(randomUUID(), old, 60);
     const blocker = await pool.connect();
-    let pending: Promise<unknown> | undefined;
+    let waiter: PoolClient | undefined;
+    let discardWaiter = false;
+    let discardBlocker = false;
+    let pending: Promise<{ value: unknown; error?: never } | { error: unknown; value?: never }> | undefined;
     try {
+      waiter = await pool.connect();
+      const waiterClient = waiter;
+      const blockerPid = (await blocker.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0]!.pid;
+      const waiterPid = (await waiter.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0]!.pid;
       await blocker.query('BEGIN');
-      await blocker.query(`UPDATE skillbot_s0.guest_sessions
-        SET expires_at = clock_timestamp() + interval '100 milliseconds'
+      const locked = await blocker.query<{ active: boolean }>(`SELECT expires_at > clock_timestamp() AS active
+        FROM skillbot_s0.guest_sessions WHERE id = $1 FOR UPDATE`, [created.ownerId]);
+      expect(locked.rows[0]!.active).toBe(true);
+      // Test-only client shim widens timeouts for observation, NOT production policy.
+      // Production250ms lock bound has its own adapter unit negative; no fixture sleeps.
+      const observedClient = {
+        query: async (sql: string, values?: unknown[]) => {
+          if (sql.includes('FOR UPDATE')) {
+            await waiterClient.query("SET LOCAL lock_timeout = '10s'");
+            await waiterClient.query("SET LOCAL statement_timeout = '10s'");
+            await waiterClient.query("SET LOCAL idle_in_transaction_session_timeout = '15s'");
+          }
+          return waiterClient.query(sql, values);
+        },
+        release: (discard?: boolean) => { discardWaiter ||= Boolean(discard); }, // test owns client until settlement
+      } as unknown as PoolClient;
+      const waitingRepo = new GuestSessionRepository({ acquire: async () => observedClient } as unknown as DbService);
+      pending = waitingRepo.rotate(old, next).then(
+        (value) => ({ value }), (error: unknown) => ({ error }),
+      );
+      const deadline = performance.now() + 3000;
+      let blocked = false;
+      while (performance.now() < deadline) {
+        const state = await blocker.query<{ blocked: boolean }>(
+          'SELECT $1::int = ANY(pg_blocking_pids($2::int)) AS blocked', [blockerPid, waiterPid],
+        );
+        if (state.rows[0]!.blocked) { blocked = true; break; }
+      }
+      // Failure to observe blocking is a failed synchronization precondition, never PASS.
+      expect(blocked).toBe(true);
+      // Expire only AFTER waiter is proven blocked, using current server time. Its
+      // transaction-start now() is older, so a stale time predicate would wrongly rotate.
+      await blocker.query(`UPDATE skillbot_s0.guest_sessions SET expires_at = clock_timestamp()
         WHERE id = $1`, [created.ownerId]);
-      pending = repo.rotate(old, next);
-      // Hold under the adapter's250ms lock ceiling but beyond this fixture's expiry.
-      await blocker.query('SELECT pg_sleep(0.15)');
       await blocker.query('COMMIT');
-      expect(await pending).toBeNull();
+      const outcome = await pending;
+      if ('error' in outcome) throw outcome.error;
+      expect(outcome.value).toBeNull();
+      expect(await repo.resolve(old)).toBeNull();
       expect(await repo.resolve(next)).toBeNull();
     } finally {
-      await blocker.query('ROLLBACK');
-      blocker.release();
-      await pending?.catch(() => undefined);
+      // Release blocker BEFORE waiting for the waiter, even on assertion/query failure.
+      try {
+        await blocker.query('ROLLBACK');
+      } catch {
+        discardBlocker = true;
+      } finally {
+        blocker.release(discardBlocker);
+        try {
+          await pending;
+        } finally {
+          waiter?.release(discardWaiter);
+        }
+      }
     }
-  });
+  }, 20000);
 
   it('unique digest collision rolls back rotation, keeping original credential and owner active', async () => {
     const old = digest(), other = digest();

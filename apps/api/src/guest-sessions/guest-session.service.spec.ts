@@ -52,6 +52,32 @@ describe('C1 session service — no HTTP guards/routes', () => {
     expect(inspect(result)).not.toContain('skillbot_guest_dev=');
   });
 
+  it('allowlists public DTO and cannot leak internal records by spread/assign/serialization', async () => {
+    const { repo, service } = setup();
+    const internal = { ...session, expiresAt: new Date(session.expiresAt),
+      tokenDigest: Buffer.alloc(32, 9), bearer: 'SYNTHETIC_INTERNAL_BEARER' };
+    repo.create.mockResolvedValue(internal);
+    const receipt = await service.create();
+    const expected = { active: true, expiresAt: session.expiresAt.toISOString() };
+    const cookie = receipt.cookieHeader();
+    const rawToken = cookie.split(';')[0]!.split('=')[1]!;
+    expect(receipt.publicDto()).toEqual(expected);
+    expect(Object.keys(receipt)).toEqual([]);
+    expect({ ...receipt }).toEqual({});
+    expect(Object.assign({}, receipt)).toEqual({});
+    expect(Object.getOwnPropertyNames(receipt)).toEqual([]);
+    expect(receipt).not.toHaveProperty('session');
+    for (const output of [JSON.stringify(receipt), JSON.stringify({ ...receipt }),
+      JSON.stringify(Object.assign({}, receipt)), JSON.stringify(receipt.publicDto()), inspect(receipt)]) {
+      for (const forbidden of [session.ownerId, 'ownerId', 'checkedAt', 'tokenDigest',
+        'bearer', internal.bearer, rawToken, cookie]) expect(output).not.toContain(forbidden);
+    }
+    // DTO is a snapshot, not a mutable alias back to the repository record.
+    internal.expiresAt.setTime(0);
+    expect(receipt.publicDto()).toEqual(expected);
+    expect(Object.isFrozen(receipt)).toBe(true);
+  });
+
   it('invalid/missing tokens do not access storage or produce any cookie operation', async () => {
     const { repo, service } = setup();
     for (const token of [undefined, null, '', 'malformed', `${tokenA}=`, 'x'.repeat(100000)]) {
@@ -77,8 +103,8 @@ describe('C1 session service — no HTTP guards/routes', () => {
     const replacement = result!.cookieHeader().split(';')[0]!.split('=')[1]!;
     expect(replacement).not.toBe(tokenA);
     expect(repo.rotate).toHaveBeenCalledWith(guestTokenDigest(tokenA), guestTokenDigest(replacement));
-    expect(result!.session.ownerId).toBe(session.ownerId);
-    expect(result!.session.expiresAt).toEqual(session.expiresAt);
+    expect(result!.publicDto()).toEqual({ active: true, expiresAt: session.expiresAt.toISOString() });
+    expect(result).not.toHaveProperty('session');
     expect(repo.create).not.toHaveBeenCalled();
   });
 

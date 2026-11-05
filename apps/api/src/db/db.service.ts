@@ -11,6 +11,8 @@ import { Pool, type PoolClient } from 'pg';
 @Injectable()
 export class DbService implements OnModuleDestroy {
   private pool: Pool | undefined;
+  /** Health retains baseline behavior; isolated adapters may tighten their own pool. */
+  protected readonly connectionTimeoutMillis: number = 3000;
 
   private getPool(): Pool {
     if (!this.pool) {
@@ -21,7 +23,7 @@ export class DbService implements OnModuleDestroy {
         user: process.env.PGUSER ?? 'skillbot_s0_app',
         password: process.env.PGPASSWORD ?? '',
         max: 5,
-        connectionTimeoutMillis: 1000,
+        connectionTimeoutMillis: this.connectionTimeoutMillis,
         idleTimeoutMillis: 10000,
         application_name: 'skillbot-api',
       });

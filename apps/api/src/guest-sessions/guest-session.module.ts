@@ -9,6 +9,11 @@ import {
   validateSessionOptions,
 } from './guest-session.types';
 
+/** Separate C1-owned pool; does not tighten the existing health provider's3000ms timeout. */
+class GuestSessionDbService extends DbService {
+  protected override readonly connectionTimeoutMillis = 1000;
+}
+
 /** Deliberately NOT imported by AppModule. No controllers or public auth surface in C1. */
 @Module({})
 export class GuestSessionModule {
@@ -30,7 +35,7 @@ export class GuestSessionModule {
                 process.env.PGPASSWORD !== 's0_guest_app_fixture_only') {
               throw new Error('Guest session module requires approved disposable CI runtime identity');
             }
-            return new DbService();
+            return new GuestSessionDbService();
           },
         },
         GuestCookiePolicy,

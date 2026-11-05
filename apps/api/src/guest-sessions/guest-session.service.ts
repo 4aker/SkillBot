@@ -12,12 +12,21 @@ import {
   type GuestSessionRecord,
 } from './guest-session.types';
 
-/** Cookie is deliberately private/non-enumerable: not a bearer in JSON or inspection. */
+export interface PublicGuestSession {
+  readonly active: true;
+  readonly expiresAt: string;
+}
+
+/** Retains ONLY public allowlisted data plus a private trusted-transport cookie. */
 export class CommittedGuestSession {
   readonly #cookie: string;
+  readonly #publicSession: Readonly<PublicGuestSession>;
 
-  constructor(readonly session: GuestSessionRecord, cookie: string) {
+  constructor(session: GuestSessionRecord, cookie: string) {
+    // Do not retain the internal record, ownerId, checkedAt or any extra runtime fields.
+    this.#publicSession = Object.freeze({ active: true, expiresAt: session.expiresAt.toISOString() });
     this.#cookie = cookie;
+    Object.freeze(this);
   }
 
   /** Future C3 transport must write ONLY to Set-Cookie, after all C2/C3 guards. */
@@ -25,8 +34,12 @@ export class CommittedGuestSession {
     return this.#cookie;
   }
 
-  toJSON(): { active: true; expiresAt: string } {
-    return { active: true, expiresAt: this.session.expiresAt.toISOString() };
+  publicDto(): PublicGuestSession {
+    return { active: this.#publicSession.active, expiresAt: this.#publicSession.expiresAt };
+  }
+
+  toJSON(): PublicGuestSession {
+    return this.publicDto();
   }
 }
 
