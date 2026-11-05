@@ -1,5 +1,5 @@
 import { Injectable, type OnModuleDestroy } from '@nestjs/common';
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 
 /**
  * Pooled PostgreSQL access for the API.
@@ -11,6 +11,8 @@ import { Pool } from 'pg';
 @Injectable()
 export class DbService implements OnModuleDestroy {
   private pool: Pool | undefined;
+  /** Health retains baseline behavior; isolated adapters may tighten their own pool. */
+  protected readonly connectionTimeoutMillis: number = 3000;
 
   private getPool(): Pool {
     if (!this.pool) {
@@ -21,7 +23,7 @@ export class DbService implements OnModuleDestroy {
         user: process.env.PGUSER ?? 'skillbot_s0_app',
         password: process.env.PGPASSWORD ?? '',
         max: 5,
-        connectionTimeoutMillis: 3000,
+        connectionTimeoutMillis: this.connectionTimeoutMillis,
         idleTimeoutMillis: 10000,
         application_name: 'skillbot-api',
       });
@@ -30,6 +32,11 @@ export class DbService implements OnModuleDestroy {
       this.pool.on('error', () => undefined);
     }
     return this.pool;
+  }
+
+  /** Internal repository access; callers must release on every outcome. No eager connection. */
+  async acquire(): Promise<PoolClient> {
+    return this.getPool().connect();
   }
 
   /** Parameter-free round-trip: proves the pool can reach PostgreSQL. */
