@@ -20,6 +20,8 @@ jobs:
       github.repository == '4aker/SkillBot' &&
       github.event.pull_request.head.repo.full_name == '4aker/SkillBot' &&
       github.event.pull_request.head.ref == 'ci/task-15-c1-runtime-review' &&
+      github.event.pull_request.base.ref == 'feature/task-15-s0c1-guest-sessions' &&
+      github.event.pull_request.base.sha == '264cb2890d2e7db4af6f03d7dc4483196210298a' &&
       github.event.pull_request.head.sha == vars.C1_RUNTIME_REVIEWED_CONFIG_SHA
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -38,19 +40,35 @@ jobs:
           path: subject
           persist-credentials: false
           fetch-depth: 1
+      - name: Checkout actual PR workflow definition commit for provenance
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: workflow-definition
+          persist-credentials: false
+          fetch-depth: 1
       - name: Verify provenance and unextended execution window
         env:
           CONFIG_SHA: ${{ github.event.pull_request.head.sha }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          MERGE_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           test "$(git -C runtime-config rev-parse HEAD)" = "$CONFIG_SHA"
           test "$(git -C subject rev-parse HEAD)" = 264cb2890d2e7db4af6f03d7dc4483196210298a
+          # pull_request executes its merge-ref workflow definition. Base is pinned
+          # above and has no C1 workflow; compare actual definition bytes to reviewed head.
+          test "$WORKFLOW_SHA" = "$MERGE_SHA"
+          test "$(git -C workflow-definition rev-parse HEAD)" = "$WORKFLOW_SHA"
+          cmp runtime-config/.github/workflows/c1-runtime.yml workflow-definition/.github/workflows/c1-runtime.yml
+          printf 'workflow_definition=%s\nmerge_ref=%s\n' "$WORKFLOW_SHA" "$MERGE_SHA" > /tmp/c1-definition-provenance.txt
           test "$(date -u +%s)" -lt "$(date -ud '2026-11-07 21:59:00Z' +%s)"
           test ! -f subject/.env
           test -z "$(git -C subject config --get-regexp 'http\..*extraheader' || true)"
           mkdir -p evidence
           printf 'config=%s\nsubject=%s\n' "$CONFIG_SHA" "$(git -C subject rev-parse HEAD)" > evidence/provenance.txt
           sha256sum subject/package-lock.json >> evidence/provenance.txt
+          cat /tmp/c1-definition-provenance.txt >> evidence/provenance.txt
       - name: Prepare disposable containers (no host ports or host credentials)
         run: |
           set -euo pipefail
@@ -106,7 +124,8 @@ jobs:
           test -f evidence/verification-status.json
           docker run --rm --network none --user "$(id -u):$(id -g)" --cap-drop ALL \
             --security-opt no-new-privileges -v "$PWD/evidence:/evidence:ro" \
-            node:22-bookworm node -e "const f=require('node:fs'); const a=JSON.parse(f.readFileSync('/evidence/audit-status.json')); const v=JSON.parse(f.readFileSync('/evidence/verification-status.json')); console.log({a,v}); if(!a.productionClear || a.tree!==0 || ![0,1].includes(a.full) || a.parseError || Object.values(v).some(x=>x!==0))process.exit(1)"
+            -v "$PWD/runtime-config/.github/c1-runtime:/ci:ro" \
+            node:22-bookworm node /ci/aggregate.mjs
       - name: Retain fixture-only evidence (never env or credential dumps)
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
