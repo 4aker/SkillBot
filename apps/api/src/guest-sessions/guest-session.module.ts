@@ -42,7 +42,7 @@ export class GuestSessionModule {
         GuestSessionRepository,
         GuestSessionService,
       ],
-      exports: [GuestSessionService, GuestCookiePolicy],
+      exports: [GuestSessionService, GuestCookiePolicy, DbService],
     };
   }
 }
