@@ -1,0 +1,122 @@
+name: C1 isolated verification (review gate)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main, feature/task-15-s0c1-guest-sessions]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: c1-runtime-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # Unset variable => no executable job. Product Lead must authorize setting this
+    # to the independently reviewed exact CONFIG head, then reopen this config PR.
+    if: >-
+      github.repository == '4aker/SkillBot' &&
+      github.event.pull_request.head.repo.full_name == '4aker/SkillBot' &&
+      github.event.pull_request.head.ref == 'ci/task-15-c1-runtime-review' &&
+      github.event.pull_request.head.sha == vars.C1_RUNTIME_REVIEWED_CONFIG_SHA
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout reviewed configuration only
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: runtime-config
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Checkout exact C1 subject (not PR merge ref)
+        uses: actions/checkout@v4
+        with:
+          ref: 264cb2890d2e7db4af6f03d7dc4483196210298a
+          path: subject
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify provenance and unextended execution window
+        env:
+          CONFIG_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git -C runtime-config rev-parse HEAD)" = "$CONFIG_SHA"
+          test "$(git -C subject rev-parse HEAD)" = 264cb2890d2e7db4af6f03d7dc4483196210298a
+          test "$(date -u +%s)" -lt "$(date -ud '2026-11-07 21:59:00Z' +%s)"
+          test ! -f subject/.env
+          test -z "$(git -C subject config --get-regexp 'http\..*extraheader' || true)"
+          mkdir -p evidence
+          printf 'config=%s\nsubject=%s\n' "$CONFIG_SHA" "$(git -C subject rev-parse HEAD)" > evidence/provenance.txt
+          sha256sum subject/package-lock.json >> evidence/provenance.txt
+      - name: Prepare disposable containers (no host ports or host credentials)
+        run: |
+          set -euo pipefail
+          docker pull node:22-bookworm
+          docker pull postgres:17
+          docker image inspect node:22-bookworm postgres:17 --format '{{json .RepoDigests}}' > evidence/container-images.txt
+          docker network create --internal c1-private
+          docker run -d --name c1-postgres --network c1-private \
+            --memory 1g --cpus 2 --pids-limit 256 \
+            -e POSTGRES_USER=c1_fixture_admin -e POSTGRES_PASSWORD=c1_fixture_admin_only \
+            -e POSTGRES_DB=skillbot_ci postgres:17
+          for attempt in $(seq 1 30); do
+            if docker exec c1-postgres pg_isready -U c1_fixture_admin -d skillbot_ci; then break; fi
+            sleep 1
+          done
+          docker exec c1-postgres pg_isready -U c1_fixture_admin -d skillbot_ci
+          docker exec -i c1-postgres psql -U c1_fixture_admin -d skillbot_ci -v ON_ERROR_STOP=1 < runtime-config/.github/c1-runtime/bootstrap.sql
+      - name: Install exact lock only in credential-free install container
+        id: install
+        run: |
+          set -euo pipefail
+          # No lifecycle scripts, GitHub env/token/home/socket/cache mounted. Only
+          # anonymous npm registry networking in this separate installation stage.
+          docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 256 --memory 2g --cpus 2 \
+            -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache \
+            -v "$PWD/subject:/work" -w /work node:22-bookworm \
+            npm ci --ignore-scripts --no-audit --no-fund 2>&1 | tee evidence/install.txt
+          git -C subject diff --exit-code -- package.json package-lock.json
+      - name: Fresh audits (networked container, no scripts or credentials)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 128 --memory 1g --cpus 2 \
+            -e HOME=/tmp -e npm_config_cache=/tmp/npm-cache \
+            -v "$PWD/subject:/work:ro" -v "$PWD/evidence:/evidence" \
+            -v "$PWD/runtime-config/.github/c1-runtime:/ci:ro" -w /work \
+            node:22-bookworm node /ci/audit.mjs
+      - name: Execute QA and disposable DB gates without external networking
+        # Preserve independent QA evidence even if production audit fails. Final
+        # aggregate step still fails; no failing audit is hidden/auto-fixed.
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 256 --memory 3g --cpus 2 \
+            --network container:c1-postgres -e HOME=/tmp -e CI=true -e GITHUB_ACTIONS=true \
+            -v "$PWD/subject:/work" -v "$PWD/evidence:/evidence" \
+            -v "$PWD/runtime-config/.github/c1-runtime:/ci:ro" -w /work \
+            node:22-bookworm node /ci/verify.mjs
+      - name: Record aggregate status
+        if: ${{ !cancelled() }}
+        run: |
+          test -f evidence/audit-status.json
+          test -f evidence/verification-status.json
+          docker run --rm --network none --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges -v "$PWD/evidence:/evidence:ro" \
+            node:22-bookworm node -e "const f=require('node:fs'); const a=JSON.parse(f.readFileSync('/evidence/audit-status.json')); const v=JSON.parse(f.readFileSync('/evidence/verification-status.json')); console.log({a,v}); if(!a.productionClear || a.tree!==0 || ![0,1].includes(a.full) || a.parseError || Object.values(v).some(x=>x!==0))process.exit(1)"
+      - name: Retain fixture-only evidence (never env or credential dumps)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: c1-verification-${{ github.event.pull_request.head.sha }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Destroy disposable containers and network
+        if: ${{ always() }}
+        run: |
+          docker rm -fv c1-postgres || true
+          docker network rm c1-private || true
