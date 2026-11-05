@@ -50,7 +50,7 @@ command('typecheck', ['run', 'typecheck']);
 command('unit', ['test']); // PostgreSQL spec is skipped without explicit opt-in; recorded honestly.
 // Existing API tsconfig excludes specs: independently include their source in this gate.
 writeFileSync('/tmp/c1-test-types.json', JSON.stringify({ extends: '/work/apps/api/tsconfig.json',
-  compilerOptions: { noEmit: true }, include: ['/work/apps/api/src/**/*.ts'], exclude: [] }));
+  compilerOptions: { noEmit: true, typeRoots: ['/work/node_modules/@types'] }, include: ['/work/apps/api/src/**/*.ts'], exclude: [] }));
 const testTypes = spawnSync('node', ['/work/node_modules/typescript/bin/tsc', '-p', '/tmp/c1-test-types.json'],
   { env: common, encoding: 'utf8', timeout: 120000 });
 writeFileSync('/evidence/test-source-typecheck.txt', (testTypes.stdout ?? '') + (testTypes.stderr ?? ''));
