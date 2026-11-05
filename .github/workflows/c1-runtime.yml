@@ -81,11 +81,14 @@ jobs:
             -e POSTGRES_USER=c1_fixture_admin -e POSTGRES_PASSWORD=c1_fixture_admin_only \
             -e POSTGRES_DB=skillbot_ci postgres:17
           for attempt in $(seq 1 30); do
-            if docker exec c1-postgres pg_isready -U c1_fixture_admin -d skillbot_ci; then break; fi
+            if docker exec c1-postgres pg_isready -h 127.0.0.1 -p 5432 -U c1_fixture_admin -d skillbot_ci; then break; fi
             sleep 1
           done
-          docker exec c1-postgres pg_isready -U c1_fixture_admin -d skillbot_ci
-          docker exec -i c1-postgres psql -U c1_fixture_admin -d skillbot_ci -v ON_ERROR_STOP=1 < runtime-config/.github/c1-runtime/bootstrap.sql
+          docker exec c1-postgres pg_isready -h 127.0.0.1 -p 5432 -U c1_fixture_admin -d skillbot_ci
+          docker exec -e PGPASSWORD=c1_fixture_admin_only c1-postgres \
+            psql -h 127.0.0.1 -p 5432 -U c1_fixture_admin -d skillbot_ci -v ON_ERROR_STOP=1 -c 'SELECT 1'
+          docker exec -i -e PGPASSWORD=c1_fixture_admin_only c1-postgres \
+            psql -h 127.0.0.1 -p 5432 -U c1_fixture_admin -d skillbot_ci -v ON_ERROR_STOP=1 < runtime-config/.github/c1-runtime/bootstrap.sql
       - name: Install exact lock only in credential-free install container
         id: install
         run: |
@@ -126,6 +129,12 @@ jobs:
             --security-opt no-new-privileges -v "$PWD/evidence:/evidence:ro" \
             -v "$PWD/runtime-config/.github/c1-runtime:/ci:ro" \
             node:22-bookworm node /ci/aggregate.mjs
+      - name: Capture PostgreSQL lifecycle diagnostics before cleanup
+        if: ${{ always() }}
+        run: |
+          mkdir -p evidence
+          docker logs --timestamps c1-postgres > evidence/postgres.log 2>&1 || true
+          docker inspect --format '{{json .State}}' c1-postgres > evidence/postgres-state.json 2>&1 || true
       - name: Retain fixture-only evidence (never env or credential dumps)
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
