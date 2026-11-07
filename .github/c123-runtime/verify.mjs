@@ -32,6 +32,18 @@ const appEnv = { ...common, PGHOST: '127.0.0.1', PGPORT: '5432', PGDATABASE: 'sk
 const testEnv = { ...common, PGHOST: '127.0.0.1', PGPORT: '5432', PGDATABASE: 'skillbot_s0_ci',
   PGUSER: 's0_guest_test', PGPASSWORD: 's0_guest_fixture_only', C1_SESSION_DB_TEST: 'DISPOSABLE_CI' };
 
+// Fixed inventory read from guest-session.postgres.spec.ts on immutable SUBJECT
+// 901b43e06d0322140f49dd233548b8330e1917f6 (same reviewed C1 spec).
+const c1Inventory = [
+  'two concurrent rotate calls yield exactly one winner, same owner/expiry, old digest invalid',
+  'rotate first: stale revoke cannot revoke winning new token or fall back to UUID',
+  'revoke first: rotate cannot resurrect token, repeat revoke loses',
+  'concurrent rotate/revoke has one winner and never resurrects a revoked session',
+  'unknown and already-expired credentials cannot resolve, rotate or revoke',
+  'expiry while waiting for row lock is rechecked using post-lock server time',
+  'unique digest collision rolls back rotation, keeping original credential and owner active',
+];
+
 function record(name, code) {
   status[name] = code;
   writeFileSync('/evidence/verification-status.json', JSON.stringify(status, null, 2) + '\n');
@@ -45,8 +57,12 @@ function command(name, args, env = common) {
   if (name === 'c1-concurrency' && code === 0) {
     try {
       const report = JSON.parse(readFileSync('/tmp/c1-concurrency.json', 'utf8'));
-      if (report.numTotalTests < 8 || report.numPassedTests !== report.numTotalTests ||
-          report.numPendingTests !== 0 || report.numFailedTests !== 0 || report.success !== true) code = 'INCOMPLETE_C1_DB_DISCOVERY';
+      const assertions = report.testResults.flatMap(suite => suite.assertionResults);
+      const titles = assertions.map(test => test.title).sort();
+      if (report.numTotalTests !== c1Inventory.length || report.numPassedTests !== report.numTotalTests ||
+          report.numPendingTests !== 0 || report.numFailedTests !== 0 || report.success !== true ||
+          JSON.stringify(titles) !== JSON.stringify([...c1Inventory].sort()) ||
+          assertions.some(test => test.status !== 'passed')) code = 'INCOMPLETE_C1_DB_DISCOVERY';
     } catch { code = 'MISSING_C1_DB_DISCOVERY'; }
   }
   record(name, code);
