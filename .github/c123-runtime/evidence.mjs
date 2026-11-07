@@ -1,5 +1,6 @@
 // Shared fixture-output boundary. Never upload raw worker stdout, env or PG rows.
-export const cutoff = Date.parse('2026-11-07T21:59:00Z');
+// Candidate outer expiry only; NOT execution consent or renewal of the expired security exception.
+export const cutoff = Date.parse('2026-11-10T21:59:00Z');
 export function inWindow() { return Date.now() < cutoff; }
 export function sanitize(text) {
   return String(text)

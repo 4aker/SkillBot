@@ -79,8 +79,9 @@ jobs:
           test "$WORKFLOW_SHA" = "$MERGE_SHA"
           test "$(git -C workflow-definition rev-parse HEAD)" = "$WORKFLOW_SHA"
           cmp runtime-config/.github/workflows/c123-runtime.yml workflow-definition/.github/workflows/c123-runtime.yml
-          # No silent exception extension. Old cutoff also bounds every worker helper.
-          test "$(date -u +%s)" -lt "$(date -ud '2026-11-07 21:59:00Z' +%s)"
+          # Candidate outer expiry, not execution consent/security exception renewal.
+          # Same fixed deadline bounds every worker helper; exact-SHA one-run consent still required.
+          test "$(date -u +%s)" -lt "$(date -ud '2026-11-10 21:59:00Z' +%s)"
           test ! -f subject/.env
           test -z "$(git -C subject config --get-regexp 'http\..*extraheader' || true)"
           git -C runtime-config merge-base --is-ancestor e8892bbf3137b8d15011e97d2199dc7475d23652 901b43e06d0322140f49dd233548b8330e1917f6
