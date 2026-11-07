@@ -23,3 +23,4 @@ export const HEALTH_ENDPOINT = '/api/v1/health';
 
 export * from './schemas.js';
 export * from './session-schemas.js';
+export * from './d1-schemas.js';
