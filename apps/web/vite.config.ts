@@ -11,6 +11,17 @@ export default defineConfig({
   server: {
     host: '127.0.0.1',
     port: 5173,
+    strictPort: true,
+    allowedHosts: ['127.0.0.1'],
+    proxy: {
+      '^/api/v1(?:/|$)': {
+        target: 'http://127.0.0.1:3000',
+        changeOrigin: false,
+        xfwd: false,
+        ws: false,
+        // Preserve Origin/Cookie/Set-Cookie. No rewrite, CORS or cache layer.
+      },
+    },
   },
   resolve: {
     alias: {

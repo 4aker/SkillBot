@@ -22,3 +22,4 @@ export interface HealthResponse {
 export const HEALTH_ENDPOINT = '/api/v1/health';
 
 export * from './schemas.js';
+export * from './session-schemas.js';
