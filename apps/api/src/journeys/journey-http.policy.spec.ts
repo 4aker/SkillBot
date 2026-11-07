@@ -8,7 +8,7 @@ function request(text: string, headers = ['Content-Type', 'application/json']) {
 describe('D1 bounded raw JSON — NOT RUN', () => {
   it('accepts strict valid input and escaped text', async () => {
     expect(await readJourneyBody(request('{"entryPath":"A","intent":"meeting"}'))).toEqual({ entryPath: 'A', intent: 'meeting' });
-    expect(parseJourneyJson('{"intent":"quote: \\\"meeting\\\""}')).toEqual({ intent: 'quote: "meeting"' });
+    expect(parseJourneyJson('{"intent":"quote: \\"meeting\\""}')).toEqual({ intent: 'quote: "meeting"' });
   });
   it.each(['{"entryPath":"A","entryPath":"B"}', '{"intent":"a","\\u0069ntent":"b"}',
     '{"knownSkill":{"kind":"URL","kind":"IDENTITY"}}', '{"x":1,}', '\ufeff{}', '{}{}', '['])('rejects duplicate/malformed JSON %s', text => {

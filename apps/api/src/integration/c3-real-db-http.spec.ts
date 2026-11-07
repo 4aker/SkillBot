@@ -30,7 +30,7 @@ suite('c3-real-db-http — disconnected Nest with real C1 and PG17', () => {
       count(*) FILTER (WHERE created_at>clock_timestamp()-interval '60 seconds')::int AS recent FROM skillbot_s0.guest_sessions`);
     // Require a fresh disposable suite environment; never delete/reset existing rows.
     expect(budget.total).toBe(0); expect(budget.recent).toBe(0);
-    app = await NestFactory.create(SessionTransportModule.forDisposableTest(options), { logger: false, bodyParser: false });
+    app = await NestFactory.create(SessionTransportModule.forDisposableTest(options), { logger: false, bodyParser: false, abortOnError: false });
     await app.listen(0, '127.0.0.1'); port = (app.getHttpServer().address() as AddressInfo).port;
     expect(app.get(GuestSessionService)).toBeInstanceOf(GuestSessionService);
   });

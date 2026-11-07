@@ -100,7 +100,7 @@ class SyntheticApplication {}
 describe('C2 actual Nest DI/APP_GUARD with controlled C1 DB fixture — NOT real PostgreSQL', () => {
   let app: INestApplication, base: string;
   beforeAll(async () => {
-    app = await NestFactory.create(SyntheticApplication, { logger: false });
+    app = await NestFactory.create(SyntheticApplication, { logger: false, abortOnError: false });
     await app.listen(0, '127.0.0.1');
     base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
   });
