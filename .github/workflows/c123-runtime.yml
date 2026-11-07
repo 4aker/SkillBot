@@ -39,10 +39,10 @@ jobs:
           path: runtime-config
           persist-credentials: false
           fetch-depth: 0
-      - name: Checkout immutable accepted D1 plus PR15 integration subject (never merge ref)
+      - name: Checkout immutable PR19 diagnostic subject (never merge ref)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 4ccf0ba48856fad979790b0dfb74795b727317d2
+          ref: 514ca6a7fc6bd3070303416099eefeadeb27180c
           path: subject
           persist-credentials: false
           fetch-depth: 0
@@ -61,21 +61,33 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C runtime-config rev-parse HEAD)" = "$CONFIG_SHA"
-          test "$(git -C subject rev-parse HEAD)" = 4ccf0ba48856fad979790b0dfb74795b727317d2
+          test "$(git -C subject rev-parse HEAD)" = 514ca6a7fc6bd3070303416099eefeadeb27180c
           git -C subject merge-base --is-ancestor 7ca67fce38b5a4f4c863dd4deba34c19cde4220a HEAD
-          test "$(git -C subject rev-parse HEAD^)" = 7ca67fce38b5a4f4c863dd4deba34c19cde4220a
+          test "$(git -C subject rev-parse 4ccf0ba48856fad979790b0dfb74795b727317d2^@)" = 7ca67fce38b5a4f4c863dd4deba34c19cde4220a
+          git -C subject merge-base --is-ancestor 4ccf0ba48856fad979790b0dfb74795b727317d2 HEAD
+          test "$(git -C subject rev-parse HEAD^@)" = 4ccf0ba48856fad979790b0dfb74795b727317d2
           git -C subject merge-base --is-ancestor 901b43e06d0322140f49dd233548b8330e1917f6 HEAD
-          # Subject and config are SIBLINGS from C3, not descendants of each other.
-          # Exact D1 tree fixed by accepted parent SHA; only five byte-identical PR15 additions.
-          git -C subject diff --exit-code 59d4e249179a6ac3b82242787f07fdfc1d88a72e HEAD -- apps/api/src/integration apps/web/test/c3-vite-proxy.test.mjs work/task-15/S0-C123_INTEGRATION_TEST_HANDOFF.md
+          # Original PR18 provenance remains exact; PR19 is a separate diagnostic delta.
+          git -C subject diff --exit-code 59d4e249179a6ac3b82242787f07fdfc1d88a72e 4ccf0ba48856fad979790b0dfb74795b727317d2 -- apps/api/src/integration apps/web/test/c3-vite-proxy.test.mjs work/task-15/S0-C123_INTEGRATION_TEST_HANDOFF.md
           printf '%b\n' \
             'A\tapps/api/src/integration/c2-real-owner-sql.spec.ts' \
             'A\tapps/api/src/integration/c3-real-db-http.spec.ts' \
             'A\tapps/api/src/integration/disposable-fixture.ts' \
             'A\tapps/web/test/c3-vite-proxy.test.mjs' \
             'A\twork/task-15/S0-C123_INTEGRATION_TEST_HANDOFF.md' > /tmp/expected-subject-diff
-          git -C subject diff --name-status 7ca67fce38b5a4f4c863dd4deba34c19cde4220a HEAD > /tmp/actual-subject-diff
+          git -C subject diff --name-status 7ca67fce38b5a4f4c863dd4deba34c19cde4220a 4ccf0ba48856fad979790b0dfb74795b727317d2 > /tmp/actual-subject-diff
           cmp /tmp/expected-subject-diff /tmp/actual-subject-diff
+          # PR19: exactly one replaced line in each explicit test, no other paths.
+          printf '%b\n' \
+            '1\t1\tapps/api/src/authorization/private-handlers.spec.ts' \
+            '1\t1\tapps/api/src/integration/c3-real-db-http.spec.ts' \
+            '1\t1\tapps/api/src/journeys/journey-http.policy.spec.ts' > /tmp/expected-diagnostic-diff
+          git -C subject diff --numstat 4ccf0ba48856fad979790b0dfb74795b727317d2 HEAD > /tmp/actual-diagnostic-diff
+          cmp /tmp/expected-diagnostic-diff /tmp/actual-diagnostic-diff
+          # Reviewed full-file Git blob hashes bind exact replacement content, not only line counts.
+          test "$(git -C subject rev-parse HEAD:apps/api/src/authorization/private-handlers.spec.ts)" = 7e343b7f92e65c29d8a8e363538309bc4ff765ec
+          test "$(git -C subject rev-parse HEAD:apps/api/src/integration/c3-real-db-http.spec.ts)" = 8cdbe1ea2c7a6c630630f36ccbb2470d0471c258
+          test "$(git -C subject rev-parse HEAD:apps/api/src/journeys/journey-http.policy.spec.ts)" = a94b85776a68cab97178c26306514f521ea89eb7
           test "$WORKFLOW_SHA" = "$MERGE_SHA"
           test "$(git -C workflow-definition rev-parse HEAD)" = "$WORKFLOW_SHA"
           cmp runtime-config/.github/workflows/c123-runtime.yml workflow-definition/.github/workflows/c123-runtime.yml
