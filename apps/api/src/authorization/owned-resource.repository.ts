@@ -11,11 +11,22 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Authorization predicates only, not D–G domain behavior or public routes. */
 @Injectable()
 export class OwnedResourceRepository {
-  async requireOwned(client: PoolClient, ownerId: string, resource: PrivateResource): Promise<void> {
+  snapshot(input: PrivateResource): PrivateResource {
+    if (!input || typeof input !== 'object') throw new NotFoundException('Resource not found');
+    const allowed = input.kind === 'journey' ? ['id', 'kind']
+      : input.kind === 'consent' || input.kind === 'attempt' ? ['id', 'journeyId', 'kind']
+      : input.kind === 'evidence' ? ['attemptId', 'id', 'journeyId', 'kind'] : null;
+    if (!allowed || Object.keys(input).sort().join(',') !== allowed.join(',')) throw new NotFoundException('Resource not found');
+    const resource = { ...input };
     const ids = [resource.id];
     if ('journeyId' in resource) ids.push(resource.journeyId);
     if ('attemptId' in resource) ids.push(resource.attemptId);
-    if (!ids.every(id => uuid.test(id))) throw new NotFoundException('Resource not found');
+    if (!ids.every(id => typeof id === 'string' && uuid.test(id))) throw new NotFoundException('Resource not found');
+    return Object.freeze(resource);
+  }
+
+  async requireOwned(client: PoolClient, ownerId: string, input: PrivateResource): Promise<void> {
+    const resource = this.snapshot(input);
     let sql: string;
     let parameters: string[];
     switch (resource.kind) {

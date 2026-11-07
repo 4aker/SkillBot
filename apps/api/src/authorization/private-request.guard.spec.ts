@@ -11,17 +11,20 @@ import { PrivateRequestGuard } from './private-request.guard';
 const options: GuestSessionOptions = { profile: 'disposable-test', ttlSeconds: 60,
   cookie: { profile: 'loopback-http', origin: 'http://127.0.0.1:5173', apiBindHost: '127.0.0.1' } };
 const token = Buffer.alloc(32, 1).toString('base64url');
+const fixtureNow = Date.parse('2030-01-01T00:00:00Z'); // controlled fixture clock, not wall time
 const record = { ownerId: '10000000-0000-4000-8000-000000000001',
-  expiresAt: new Date('2026-11-06T00:00:00Z'), checkedAt: new Date('2026-11-05T23:00:00Z') };
+  expiresAt: new Date(fixtureNow + 60000), checkedAt: new Date(fixtureNow) };
 const proof = csrfProof(token, record.ownerId, record.expiresAt.toISOString(), options.cookie.origin);
 function setup(method = 'POST', extra?: string[]) {
   const request = { method, rawHeaders: extra ?? ['Host', '127.0.0.1:3000', 'Origin', options.cookie.origin,
     'Cookie', `skillbot_guest_dev=${token}`, 'X-CSRF-Token', proof] };
   const response = { setHeader: vi.fn(), removeHeader: vi.fn() };
-  const resolve = vi.fn(async () => record as typeof record | null);
+  let clock = fixtureNow, revoked = false;
+  const resolve = vi.fn(async () => !revoked && clock < record.expiresAt.getTime() ? record : null);
   const guard = new PrivateRequestGuard({ resolve } as unknown as GuestSessionService, new GuestCookiePolicy(options), options);
   const context = { switchToHttp: () => ({ getRequest: () => request, getResponse: () => response }) } as unknown as ExecutionContext;
-  return { guard, resolve, request, response, context };
+  return { guard, resolve, request, response, context,
+    expire: () => { clock = record.expiresAt.getTime(); }, revoke: () => { revoked = true; } };
 }
 async function status(action: Promise<unknown>): Promise<number> {
   try { await action; return 200; } catch (error) { return (error as HttpException).getStatus(); }
@@ -72,6 +75,12 @@ describe('C2 private default-deny request policy', () => {
     }
     const s = setup(); s.resolve.mockResolvedValue(null);
     expect(await status(s.guard.canActivate(s.context))).toBe(401);
+  });
+  it.each(['expire', 'revoke'] as const)('denies %s at resolver boundary with no principal or cookie effect', async state => {
+    const s = setup(); s[state]();
+    expect(await status(s.guard.canActivate(s.context))).toBe(401);
+    expect(() => requestContext(s.request)).toThrow('Authentication required');
+    expect(s.response.setHeader.mock.calls.some(([name]) => name.toLowerCase() === 'set-cookie')).toBe(false);
   });
   it('CSRF proof is not an authentication credential, even with a valid-looking cookie encoding', async () => {
     const s = setup(); s.request.rawHeaders[5] = `skillbot_guest_dev=${proof}`;
