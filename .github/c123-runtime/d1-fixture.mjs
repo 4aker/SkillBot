@@ -41,7 +41,7 @@ async function expandedRoleLifecycle(client) {
     const repo = new JourneyRepository(db, new SyntheticFixtureResolver());
     const c1 = new GuestSessionRepository(db);
     for (const transition of ['rotate', 'revoke', 'expire']) {
-      const token = randomBytes(32), digest = createHash('sha256').update(token.toString('base64url')).digest(), owner = randomUUID();
+      const token = randomBytes(32), digest = createHash('sha256').update(token).digest(), owner = randomUUID();
       const { rows: [row] } = await setup.query(`INSERT INTO skillbot_s0.guest_sessions(id,token_digest,created_at,updated_at,expires_at)
         VALUES($1,$2,clock_timestamp()-interval '120s',clock_timestamp(),clock_timestamp()+interval '60s') RETURNING expires_at`, [owner, digest]);
       const request = {}; issueContext(request, { ownerId: owner, digest, expiresAt: row.expires_at.toISOString(), mutation: true });
