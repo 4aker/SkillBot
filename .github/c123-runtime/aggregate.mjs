@@ -2,9 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { inWindow } from './evidence.mjs';
 import { inventories } from './inventories.mjs';
+import { functionalAuditObservation } from './functional-audit.mjs';
 const apiOnly = process.argv.length === 3 && process.argv[2] === '--api-pg';
-assert(apiOnly || process.argv.length === 2, 'Unknown aggregate scope');
+const functionalOnly = process.argv.length === 3 && process.argv[2] === '--functional';
+const apiScope = apiOnly || functionalOnly;
+assert(apiScope || process.argv.length === 2, 'Unknown aggregate scope');
 if (apiOnly) writeFileSync('/evidence/api-pg-status.json', JSON.stringify({ scope: 'API_PG_ONLY', result: 'NOT_PASS' }) + '\n');
+if (functionalOnly) writeFileSync('/evidence/functional-status.json', JSON.stringify({ scope: 'FUNCTIONAL_ONLY', result: 'NOT_PASS', security: 'SECURITY_HOLD' }) + '\n');
 
 // Deliberately independent of a worker-reported all-values-zero shortcut.
 const required = [
@@ -30,8 +34,8 @@ const verification = JSON.parse(readFileSync('/evidence/verification-status.json
 object(audit); object(verification);
 console.log({ audit, verification });
 assert.deepEqual(Object.keys(verification).sort(), [...required].sort(), 'Missing/unknown verification gate');
-const scopeRequired = apiOnly ? required.filter(name => !['web-unit', 'c3-vite-proxy'].includes(name)) : required;
-if (apiOnly) {
+const scopeRequired = apiScope ? required.filter(name => !['web-unit', 'c3-vite-proxy'].includes(name)) : required;
+if (apiScope) {
   assert(inWindow(), 'Original cutoff expired');
   assert.equal(verification['web-unit'], 'NOT_RUN_API_PG_SCOPE');
   assert.equal(verification['c3-vite-proxy'], 'NOT_RUN_C123_QA_02');
@@ -44,7 +48,7 @@ for (const gate of scopeRequired) {
 }
 // Independent cross-check of retained sanitized discovery, not just worker booleans.
 for (const [name, titles] of Object.entries(inventories)) {
-  if (apiOnly && name === 'c3-vite-proxy') continue;
+  if (apiScope && name === 'c3-vite-proxy') continue;
   const report = JSON.parse(readFileSync(`/evidence/${name}-discovery.json`, 'utf8'));
   assert.equal(report.format, name === 'c3-vite-proxy' ? 'node22-testsstream' : 'vitest-v3-json');
   for (const key of ['exit', 'failed', 'skipped', 'pending', 'todo']) assert.equal(report[key], 0, `${name}:${key}`);
@@ -53,6 +57,9 @@ for (const [name, titles] of Object.entries(inventories)) {
   assert.deepEqual(report.tests.map(t => t.title).sort(), [...titles].sort(), `Incomplete inventory ${name}`);
   for (const test of report.tests) assert.equal(test.status, 'passed');
 }
+let functionalAudit;
+if (functionalOnly) functionalAudit = functionalAuditObservation();
+else {
 for (const command of ['full', 'production', 'tree']) assert.equal(audit[command], 0, `Failed audit command ${command}`);
 assert.equal(audit.parseError, undefined, 'Invalid audit evidence');
 assert.equal(audit.fullClear, true, 'Full audit requires separate security disposition');
@@ -67,7 +74,8 @@ for (const name of ['full', 'production']) {
   assert.equal(Object.keys(report.vulnerabilities).length, 0, 'Unresolved raw advisory');
   zeroCounts(report.metadata?.vulnerabilities);
 }
-if (apiOnly) {
+} // API_PG and default full aggregate retain every original strict audit assertion.
+if (apiScope) {
   const phases = JSON.parse(readFileSync('/evidence/phase-status.json', 'utf8'));
   assert.deepEqual(phases, { completed: ['c3-real-db-http', 'c2-real-owner-sql', 'c1-concurrency',
     'least-privilege', 'c1-runtime-lifecycle', 'd1-fixture-acl', 'd1-real-db-http'] }, 'Missing/reordered phases');
@@ -91,8 +99,16 @@ if (apiOnly) {
     staleCreateSelect401: 6, noExtraJourneyOrSelection: true });
   assert.deepEqual(acl.interleaving, { pgBlockObserved: true, d1CommitThenRevoke: true, staleD1Write401: true, journeyCount: 1 });
   assert(inWindow(), 'Original cutoff expired');
+  if (functionalOnly) {
+    writeFileSync('/evidence/functional-status.json', JSON.stringify({ scope: 'FUNCTIONAL_ONLY', result: 'FUNCTIONAL_EVIDENCE_PASS',
+      security: 'SECURITY_HOLD', audit: functionalAudit, apiPg: 'NOT_PASS_NOT_EVALUATED_BY_THIS_SCOPE', fullCi: 'NOT_PASS',
+      proxy: 'NOT_RUN_C123_QA_02', browser: 'NOT_RUN', required: scopeRequired,
+      scopedTests: { c3: 7, c2: 7, c1: 7, d1: 8 }, d1 }, null, 2) + '\n');
+    console.log('FUNCTIONAL_EVIDENCE_PASS / SECURITY_HOLD; not API_PG_PASS or full CI.');
+  } else {
   writeFileSync('/evidence/api-pg-status.json', JSON.stringify({ scope: 'API_PG_ONLY', result: 'API_PG_PASS',
     fullCi: 'NOT_PASS', proxy: 'NOT_RUN_C123_QA_02', browser: 'NOT_RUN', required: scopeRequired,
     scopedTests: { c3: 7, c2: 7, c1: 7, d1: 8 }, d1, securityDisposition: 'CLEAR' }, null, 2) + '\n');
   console.log('API_PG_PASS only; proxy/browser NOT_RUN; full CI NOT_PASS.');
+  }
 } else console.log('All required runtime gates executed successfully; full and production audits clear.');

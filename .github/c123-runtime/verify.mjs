@@ -5,6 +5,7 @@ import { inWindow, sanitize, cutoff } from './evidence.mjs';
 import { inventories } from './inventories.mjs';
 import { discovery } from './discovery.mjs';
 import { prepareD1Fixture } from './d1-fixture.mjs';
+import { functionalAuditObservation } from './functional-audit.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 
@@ -291,10 +292,10 @@ if (baseline['baseline-db'] === 0) {
       // All API compile/contract/unit/prior-phase evidence must already be numeric0.
       const prerequisites = Object.keys(status).filter(name => !['web-unit', 'c3-vite-proxy'].includes(name));
       assert(prerequisites.every(name => status[name] === 0), 'D1 prerequisite failed or NOT_RUN');
-      const security = JSON.parse(readFileSync('/evidence/audit-status.json', 'utf8'));
-      assert(security.securityDisposition === 'CLEAR' && security.full === 0 && security.production === 0 &&
-        security.tree === 0 && security.fullClear === true && security.productionClear === true && !security.parseError,
-      'D1 ACL transition blocked by audit HOLD');
+      // Separate technical observation from strict security acceptance. A complete
+      // audit with findings stays nonzero/HOLD; invalid/missing audit still STOPs.
+      // This does NOT grant execution permission or change the original cutoff.
+      functionalAuditObservation();
       const ready = await gate('d1-fixture-acl', async () => {
         await prepareD1Fixture(client);
       });

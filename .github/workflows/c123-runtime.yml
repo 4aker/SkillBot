@@ -170,6 +170,13 @@ jobs:
             -v "$PWD/worker:/work" -v "$PWD/evidence:/evidence" \
             -v "$PWD/runtime-config/.github/c123-runtime:/ci:ro" -w /work \
             "$NODE_IMAGE" node /ci/verify.mjs
+      - name: Record functional observation (security stays HOLD, not API-PG PASS)
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 64 --memory 256m --cpus 1 \
+            -v "$PWD/evidence:/evidence" -v "$PWD/runtime-config/.github/c123-runtime:/ci:ro" \
+            "$NODE_IMAGE" node /ci/aggregate.mjs --functional
       - name: Record narrow API-PG evidence (not full CI or proxy PASS)
         if: ${{ !cancelled() }}
         run: |
