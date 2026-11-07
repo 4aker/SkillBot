@@ -1,0 +1,130 @@
+# INERT REVIEW TEMPLATE: not under .github/workflows and not a .yml workflow.
+# Moving/renaming/registering this file requires separate approval; no activation now.
+name: Synthetic Node22 reporter diagnostic (manual review gate)
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_sha:
+        description: Exact independently reviewed diagnostic commit SHA
+        type: string
+        required: true
+permissions: {}
+jobs:
+  probe:
+    if: >-
+      github.repository == '4aker/SkillBot' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.ref == 'refs/heads/ci/task-15-node22-diagnostic' &&
+      github.sha == inputs.reviewed_sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Verify native runtime and execute only inline synthetic cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          # No checkout, action, setup-node, download, npm, network utility or Docker.
+          test "$(id -u)" -ne 0
+          NODE=/opt/hostedtoolcache/node/22.22.3/x64/bin/node
+          test -x "$NODE" || { echo 'BLOCKED: exact native Node22.22.3 not preinstalled'; exit 1; }
+          test "$("$NODE" --version)" = v22.22.3 || { echo 'BLOCKED: Node patch mismatch'; exit 1; }
+          SCRATCH=$(mktemp -d)
+          trap 'rm -rf -- "$SCRATCH"' EXIT
+          # SCRATCH is a freshly created, checked nonempty directory, never a repo path.
+          test -n "$SCRATCH" && test -d "$SCRATCH"
+          chmod 700 "$SCRATCH"
+          # Heap is capped in Node invocations; VM memory still trusts hosted runner.
+          ulimit -u 64
+          ulimit -t 90
+          ulimit -f 2048
+          umask 077
+          cat > "$SCRATCH/fixture.mjs" <<'FIXTURE'
+          import { test, after } from 'node:test';
+          import assert from 'node:assert/strict';
+          const mode = process.env.SYNTHETIC_CASE;
+          if (mode === 'after-fail') after(() => { assert.equal(1, 2); });
+          test('case-1', () => assert.equal(1 + 1, 2));
+          test('case-2', { skip: mode === 'skip', todo: mode === 'todo' }, () => {
+            assert.equal(2, mode === 'fail' ? 3 : 2);
+          });
+          test('case-3', () => {
+            if (mode === 'abnormal-exit') process.exit(17);
+            assert.equal(3, 3);
+          });
+          test('case-4', () => assert.ok(true));
+          FIXTURE
+          cat > "$SCRATCH/capture.mjs" <<'REPORTER'
+          const titles = new Set(['case-1', 'case-2', 'case-3', 'case-4']);
+          const file = new URL('./fixture.mjs', import.meta.url).pathname;
+          const finite = value => Number.isFinite(value) ? value : null;
+          const flag = value => value !== undefined && value !== false;
+          const marker = value => value === file ? 'fixture-file' : value === undefined ? 'none' : 'unexpected-file';
+          export default async function* capture(source) {
+            for await (const { type, data } of source) {
+              if (['test:start', 'test:pass', 'test:fail', 'test:complete', 'test:cancelled'].includes(type)) {
+                yield JSON.stringify({ type, name: titles.has(data.name) ? data.name : data.name === file ? 'fixture-file' : 'unexpected-title',
+                  file: marker(data.file), nesting: finite(data.nesting), testNumber: finite(data.testNumber),
+                  skip: flag(data.skip), todo: flag(data.todo) }) + '\n';
+              } else if (type === 'test:plan') {
+                yield JSON.stringify({ type, file: marker(data.file), nesting: finite(data.nesting), count: finite(data.count) }) + '\n';
+              } else if (type === 'test:summary') {
+                const counts = {};
+                for (const key of ['tests', 'suites', 'pass', 'passed', 'fail', 'failed', 'cancelled', 'skipped', 'todo', 'topLevel']) {
+                  if (Object.hasOwn(data.counts ?? {}, key)) counts[key] = finite(data.counts[key]);
+                }
+                yield JSON.stringify({ type, file: marker(data.file), success: typeof data.success === 'boolean' ? data.success : null, counts }) + '\n';
+              }
+              // Never retain raw stdout, diagnostic, error, stack, duration or paths.
+            }
+            // Iterator EOF is only an observation, NOT proof that all tests passed.
+            yield JSON.stringify({ type: 'capture:eof' }) + '\n';
+          }
+          REPORTER
+          cat > "$SCRATCH/driver.mjs" <<'DRIVER'
+          import { spawnSync } from 'node:child_process';
+          import { readFileSync, existsSync } from 'node:fs';
+          import { createHash } from 'node:crypto';
+          import { fileURLToPath } from 'node:url';
+          const dir = fileURLToPath(new URL('.', import.meta.url));
+          if (process.version !== 'v22.22.3') throw new Error('Exact runtime required');
+          console.log(JSON.stringify({ scope: 'SYNTHETIC ONLY', node: process.version,
+            binarySha256: createHash('sha256').update(readFileSync(process.execPath)).digest('hex') }));
+          let unavailable = false;
+          for (const mode of ['pass', 'fail', 'skip', 'todo', 'after-fail', 'abnormal-exit']) {
+            const output = `${dir}${mode}.ndjson`;
+            const result = spawnSync(process.execPath, ['--max-old-space-size=128', '--test', '--test-concurrency=1', '--test-timeout=5000',
+              `--test-reporter=${dir}capture.mjs`, `--test-reporter-destination=${output}`, `${dir}fixture.mjs`],
+              { cwd: dir, env: { PATH: '/usr/bin:/bin', HOME: dir, LANG: 'C.UTF-8', SYNTHETIC_CASE: mode },
+                encoding: 'utf8', timeout: 10000, maxBuffer: 262144, killSignal: 'SIGKILL' });
+            let events = [], valid = true;
+            try {
+              if (!existsSync(output)) throw new Error('missing capture');
+              const bytes = readFileSync(output, 'utf8');
+              if (bytes.length > 65536) throw new Error('capture cap');
+              events = bytes.trim().split('\n').filter(Boolean).map(line => JSON.parse(line));
+              if (!events.length || events.at(-1)?.type !== 'capture:eof') throw new Error('incomplete capture');
+              const types = new Set(['test:start', 'test:pass', 'test:fail', 'test:complete', 'test:cancelled', 'test:plan', 'test:summary', 'capture:eof']);
+              for (const event of events) {
+                if (!types.has(event.type)) throw new Error('unapproved event');
+                if (event.name && !['case-1', 'case-2', 'case-3', 'case-4', 'fixture-file', 'unexpected-title'].includes(event.name)) throw new Error('unapproved title');
+                if (event.file && !['fixture-file', 'none', 'unexpected-file'].includes(event.file)) throw new Error('unapproved file');
+              }
+            } catch { valid = false; events = []; }
+            console.log(JSON.stringify({ scenario: mode, exit: Number.isInteger(result.status) ? result.status : null,
+              terminated: result.signal !== null, captureValid: valid, events }));
+            // Controlled nonzero test exits are expected, not a SkillBot QA failure.
+            // Missing/invalid capture or timeout is a diagnostic blocker, never fabricated PASS.
+            if (!valid || !Number.isInteger(result.status)) unavailable = true;
+          }
+          if (unavailable) process.exitCode = 1;
+          DRIVER
+          cd "$SCRATCH"
+          # Clean child environment: never pass GITHUB_TOKEN, Actions runtime variables,
+          # host home, credentials or package paths to synthetic Node processes.
+          set +e
+          env -i PATH=/usr/bin:/bin HOME="$SCRATCH" LANG=C.UTF-8 \
+            timeout --signal=KILL 100s "$NODE" --max-old-space-size=128 "$SCRATCH/driver.mjs" 2> "$SCRATCH/private-stderr"
+          status=$?
+          set -e
+          printf 'diagnostic_driver_exit=%d\n' "$status"
+          exit "$status"
