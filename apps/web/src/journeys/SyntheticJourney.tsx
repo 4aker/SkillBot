@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CreateJourneyRequestSchema, ResolvedJourneyResponseSchema,
   type ResolvedJourneyResponse } from '@skillbot/contracts';
 import { JourneyClientError, type JourneyClient } from './journey-client';
@@ -18,6 +18,10 @@ export function SyntheticJourney({ client }: { client?: JourneyClient }) {
   const [error, setError] = useState('');
   const inFlight = useRef(false);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  const resolvedJourneyId = resolved?.journey.id;
+  useEffect(() => {
+    if (resolvedJourneyId) resultHeading.current?.focus();
+  }, [resolvedJourneyId]);
   function reset() { setResolved(null); setSelected(false); setSkill(false); setTarget(false); setError(''); }
   async function resolve(event: FormEvent) {
     event.preventDefault(); if (!client || inFlight.current) return;
@@ -28,7 +32,6 @@ export function SyntheticJourney({ client }: { client?: JourneyClient }) {
     try {
       const result = ResolvedJourneyResponseSchema.parse(await client.create(parsed.data));
       setResolved(result);
-      requestAnimationFrame(() => resultHeading.current?.focus());
     } catch (failure) { setError(failure instanceof JourneyClientError ? failure.message : 'Не удалось получить синтетический пример. Проверьте ввод и доступность разрешённой тестовой композиции. Сохранение не подтверждено; автоматического повтора нет.'); }
     finally { inFlight.current = false; setBusy(false); }
   }

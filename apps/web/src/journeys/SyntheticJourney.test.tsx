@@ -21,6 +21,7 @@ describe('D1 unmounted synthetic A/B presentation — NOT RUN', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
   it.each(['A', 'B'] as const)('%s resolves then requires explicit Skill and target, no automatic selection', async path => {
+    vi.stubGlobal('requestAnimationFrame', undefined);
     const create = vi.fn(async () => data);
     const select = vi.fn(async () => ({ ...data, journey: { ...data.journey, selectedSkill: choice.selectedSkill, target: choice.target } }));
     render(<SyntheticJourney client={{ create, select }} />);
@@ -31,6 +32,8 @@ describe('D1 unmounted synthetic A/B presentation — NOT RUN', () => {
     }
     fireEvent.click(screen.getByRole('button', { name: 'Получить синтетический пример' }));
     await screen.findByRole('heading', { name: 'Synthetic meeting notes' });
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Синтетический пример — не реальный Skill' })).toHaveFocus());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(create.mock.calls).toHaveLength(1); expect(select).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: 'Сохранить выбор в Journey' })).toBeDisabled();
     fireEvent.click(screen.getByLabelText('Выбрать этот синтетический Skill'));
