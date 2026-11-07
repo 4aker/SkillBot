@@ -1,0 +1,17 @@
+{
+  "version": "C-v1",
+  "schemas": ["EmptySessionRequest", "PublicSessionResponse", "CurrentSessionResponse", "SessionErrorResponse"],
+  "additionalErrorCodes": ["SESSION_ALREADY_ACTIVE", "BOOTSTRAP_LIMITED", "PAYLOAD_TOO_LARGE", "UNSUPPORTED_MEDIA_TYPE", "METHOD_NOT_ALLOWED"],
+  "endpoints": [
+    {"method": "POST", "path": "/api/v1/guest-sessions", "success": 201, "response": "PublicSessionResponse"},
+    {"method": "GET", "path": "/api/v1/guest-sessions/current", "success": 200, "response": "CurrentSessionResponse"},
+    {"method": "POST", "path": "/api/v1/guest-sessions/rotate", "success": 200, "response": "PublicSessionResponse"},
+    {"method": "DELETE", "path": "/api/v1/guest-sessions/current", "success": 204, "response": null}
+  ],
+  "examples": {
+    "EmptySessionRequest": {},
+    "PublicSessionResponse": {"active": true, "expiresAt": "2030-01-01T00:01:00.000Z"},
+    "CurrentSessionResponse": {"active": true, "expiresAt": "2030-01-01T00:01:00.000Z", "csrfToken": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"},
+    "SessionErrorResponse": {"error": {"code": "SESSION_ALREADY_ACTIVE", "message": "Session already active", "requestId": "10000000-0000-4000-8000-000000000001"}}
+  }
+}
