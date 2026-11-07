@@ -2,6 +2,8 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { writeFileSync, readFileSync } from 'node:fs';
 import { inWindow, sanitize, cutoff } from './evidence.mjs';
+import { inventories } from './inventories.mjs';
+import { discovery } from './discovery.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 
@@ -13,11 +15,6 @@ const status = Object.fromEntries(['lint', 'typecheck', 'contracts', 'api-unit',
   'test-source-typecheck', 'c2-nest-ownership', 'c3-http-parser-cookie', 'c3-vite-proxy',
   'c2-real-owner-sql', 'c3-real-db-http', 'build', 'baseline-db', 'fixture-grants',
   'c1-concurrency', 'least-privilege', 'c1-runtime-lifecycle', 'health-regression'].map(name => [name, 'NOT_RUN']));
-// Do not fabricate coverage: no reviewed exact-subject tests exist for these gaps.
-for (const name of ['c3-vite-proxy', 'c2-real-owner-sql', 'c3-real-db-http']) {
-  status[name] = 'NOT_RUN_MISSING_REVIEWED_TEST';
-  writeFileSync(`/evidence/${name}.txt`, 'Missing reviewed integration test; separate bounded dispatch required.\n');
-}
 writeFileSync('/evidence/verification-status.json', JSON.stringify(status, null, 2) + '\n');
 const common = { ...process.env, CI: 'true', GITHUB_ACTIONS: 'true',
   npm_config_ignore_scripts: 'true', npm_config_offline: 'true' };
@@ -32,17 +29,7 @@ const appEnv = { ...common, PGHOST: '127.0.0.1', PGPORT: '5432', PGDATABASE: 'sk
 const testEnv = { ...common, PGHOST: '127.0.0.1', PGPORT: '5432', PGDATABASE: 'skillbot_s0_ci',
   PGUSER: 's0_guest_test', PGPASSWORD: 's0_guest_fixture_only', C1_SESSION_DB_TEST: 'DISPOSABLE_CI' };
 
-// Fixed inventory read from guest-session.postgres.spec.ts on immutable SUBJECT
-// 901b43e06d0322140f49dd233548b8330e1917f6 (same reviewed C1 spec).
-const c1Inventory = [
-  'two concurrent rotate calls yield exactly one winner, same owner/expiry, old digest invalid',
-  'rotate first: stale revoke cannot revoke winning new token or fall back to UUID',
-  'revoke first: rotate cannot resurrect token, repeat revoke loses',
-  'concurrent rotate/revoke has one winner and never resurrects a revoked session',
-  'unknown and already-expired credentials cannot resolve, rotate or revoke',
-  'expiry while waiting for row lock is rechecked using post-lock server time',
-  'unique digest collision rolls back rotation, keeping original credential and owner active',
-];
+const integrationEnv = { ...appEnv, C123_INTEGRATION_TEST: 'DISPOSABLE_CI' };
 
 function record(name, code) {
   status[name] = code;
@@ -54,19 +41,46 @@ function command(name, args, env = common) {
   const result = spawnSync('npm', args, { env, encoding: 'utf8', timeout: Math.min(240000, cutoff - Date.now()), maxBuffer: 10 * 1024 * 1024 });
   writeFileSync(`/evidence/${name}.txt`, sanitize((result.stdout ?? '') + (result.stderr ?? '')) + `\nexit=${result.status ?? 'PROCESS_ERROR_OR_TIMEOUT'}\n`);
   let code = result.status ?? 'PROCESS_ERROR_OR_TIMEOUT';
-  if (name === 'c1-concurrency' && code === 0) {
+  if (name in inventories) {
     try {
-      const report = JSON.parse(readFileSync('/tmp/c1-concurrency.json', 'utf8'));
-      const assertions = report.testResults.flatMap(suite => suite.assertionResults);
-      const titles = assertions.map(test => test.title).sort();
-      if (report.numTotalTests !== c1Inventory.length || report.numPassedTests !== report.numTotalTests ||
-          report.numPendingTests !== 0 || report.numFailedTests !== 0 || report.success !== true ||
-          JSON.stringify(titles) !== JSON.stringify([...c1Inventory].sort()) ||
-          assertions.some(test => test.status !== 'passed')) code = 'INCOMPLETE_C1_DB_DISCOVERY';
-    } catch { code = 'MISSING_C1_DB_DISCOVERY'; }
+      const resultEvidence = discovery(name, 'vitest-v3-json', readFileSync(`/tmp/${name}.json`, 'utf8'), code);
+      writeFileSync(`/evidence/${name}-discovery.json`, JSON.stringify(resultEvidence, null, 2) + '\n');
+    } catch { code = 'FAILED_OR_INCOMPLETE_DISCOVERY'; }
   }
   record(name, code);
   return code === 0;
+}
+// C3 deliberately creates recent sessions; do not reset/delete/age DB rows to make
+// C1 bootstrap tests pass. Wait for the real server rolling window to clear.
+async function waitBootstrapWindow() {
+  const observer = client('s0_guest_app', 's0_guest_app_fixture_only');
+  await observer.connect();
+  const deadline = Math.min(Date.now() + 65000, cutoff);
+  try {
+    while (Date.now() < deadline) {
+      const { rows: [row] } = await observer.query(`SELECT count(*)::int AS recent,
+        coalesce(ceil(extract(epoch FROM (max(created_at)+interval '60 seconds'-clock_timestamp()))),0)::int AS seconds
+        FROM skillbot_s0.guest_sessions WHERE created_at>clock_timestamp()-interval '60 seconds'`);
+      if (row.recent === 0) return;
+      await new Promise(resolve => setTimeout(resolve, Math.min(1000, Math.max(10, row.seconds * 1000))));
+    }
+    throw new Error('C1 bootstrap rolling window did not clear before deadline');
+  } finally { await observer.end(); }
+}
+function proxyGate() {
+  const name = 'c3-vite-proxy';
+  if (!inWindow()) { record(name, 'NOT_RUN_WINDOW_EXPIRED'); return; }
+  const result = spawnSync('node', ['--test', '--test-concurrency=1',
+    '--test-reporter=/ci/node-inventory-reporter.mjs', '--test-reporter-destination=/tmp/c3-vite-proxy.ndjson',
+    'apps/web/test/c3-vite-proxy.test.mjs'], { env: integrationEnv, encoding: 'utf8',
+    timeout: Math.min(120000, cutoff - Date.now()), maxBuffer: 10 * 1024 * 1024 });
+  let code = result.status ?? 'PROCESS_ERROR_OR_TIMEOUT';
+  try {
+    const evidence = discovery(name, 'node22-testsstream', readFileSync('/tmp/c3-vite-proxy.ndjson', 'utf8'), code);
+    writeFileSync(`/evidence/${name}-discovery.json`, JSON.stringify(evidence, null, 2) + '\n');
+  } catch { code = 'FAILED_OR_INCOMPLETE_NODE_DISCOVERY'; }
+  writeFileSync(`/evidence/${name}.txt`, sanitize((result.stdout ?? '') + (result.stderr ?? '')) + `\nexit=${result.status ?? 'PROCESS_ERROR_OR_TIMEOUT'}\ndiscovery=${code}\n`);
+  record(name, code);
 }
 async function gate(name, fn) {
   if (!inWindow()) { record(name, 'NOT_RUN_WINDOW_EXPIRED'); return false; }
@@ -97,20 +111,41 @@ const testTypes = inWindow() ? spawnSync('node', ['/work/node_modules/typescript
 writeFileSync('/evidence/test-source-typecheck.txt', sanitize((testTypes.stdout ?? '') + (testTypes.stderr ?? '')) + `\nexit=${testTypes.status ?? 'PROCESS_ERROR_OR_TIMEOUT'}\n`);
 record('test-source-typecheck', testTypes.status ?? 'PROCESS_ERROR_OR_TIMEOUT');
 const built = command('build', ['run', 'build']);
-// Existing CI-only runner validates database identity and PG17; no spoofed local target.
-const migrated = command('baseline-db', ['run', 'test:integration', '--workspace', '@skillbot/database'], migration);
-// Do not copy arbitrary worker-generated files/raw DB captures into artifacts.
-if (migrated) {
+// Existing destructive baseline suite runs ONLY in a separate fresh PG container.
+// Its reseeding/down/up must never populate/reset the C3 HTTP database.
+const baseline = JSON.parse(readFileSync('/evidence/baseline-db-status.json', 'utf8'));
+record('baseline-db', baseline['baseline-db']);
+if (baseline['baseline-db'] === 0) {
   const granted = await gate('fixture-grants', async () => {
+    // First and only schema application to the separate fresh C3/C2/C1 database.
+    const init = spawnSync('npm', ['run', 'migrate', '--workspace', '@skillbot/database', '--', 'up'],
+      { env: migration, encoding: 'utf8', timeout: Math.min(120000, cutoff - Date.now()), maxBuffer: 10 * 1024 * 1024 });
+    writeFileSync('/evidence/schema-up.txt', sanitize((init.stdout ?? '') + (init.stderr ?? '')));
+    assert.equal(init.status, 0, 'Fresh schema up failed');
     const owner = client('s0_migrator', 's0_disposable_fixture_only');
     await owner.connect();
     try {
       await owner.query('GRANT USAGE ON SCHEMA skillbot_s0 TO s0_guest_app, s0_guest_test');
       await owner.query('GRANT SELECT, INSERT, UPDATE ON skillbot_s0.guest_sessions TO s0_guest_app, s0_guest_test');
-      // Baseline grants no PUBLIC schema/table rights. No domain grants or membership.
+      await owner.query('GRANT USAGE ON SCHEMA skillbot_s0 TO s0_c2_probe');
+      await owner.query(`GRANT SELECT ON skillbot_s0.guest_sessions, skillbot_s0.journeys,
+        skillbot_s0.consent_receipts, skillbot_s0.attempts, skillbot_s0.evidence_records TO s0_c2_probe`);
+      await owner.query('GRANT UPDATE (id) ON skillbot_s0.guest_sessions TO s0_c2_probe');
+      // App/test identities stay domain-blind; only isolated probe SELECT + id-lock right.
     } finally { await owner.end(); }
   });
   if (granted) {
+    const httpPassed = command('c3-real-db-http', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
+      'src/integration/c3-real-db-http.spec.ts', '--reporter=default', '--reporter=json',
+      '--outputFile=/tmp/c3-real-db-http.json'], integrationEnv);
+    // No other real session allocator has run in this DB before C3's emptiness check.
+    // Continue only after C3 succeeded and closed its contexts/pools.
+    if (httpPassed) command('c2-real-owner-sql', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
+      'src/integration/c2-real-owner-sql.spec.ts', '--reporter=default', '--reporter=json',
+      '--outputFile=/tmp/c2-real-owner-sql.json'], integrationEnv);
+    proxyGate(); // loopback ports3000/5173; collision fails, never kill another process
+    if (!httpPassed) throw new Error('C3 fresh DB suite failed; later real-session gates remain NOT_RUN');
+    await waitBootstrapWindow();
     command('c1-concurrency', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
       'src/guest-sessions/guest-session.postgres.spec.ts', '--reporter=default', '--reporter=json',
       '--outputFile=/tmp/c1-concurrency.json'], testEnv);
@@ -159,6 +194,7 @@ if (migrated) {
     });
     if (built) {
       await gate('c1-runtime-lifecycle', async () => {
+        await waitBootstrapWindow();
         // Exercise real Nest provider composition using only approved fixture target.
         Object.assign(process.env, appEnv);
         require('reflect-metadata');

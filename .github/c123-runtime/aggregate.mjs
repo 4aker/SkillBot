@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { inventories } from './inventories.mjs';
 
 // Deliberately independent of a worker-reported all-values-zero shortcut.
 const required = [
@@ -30,6 +31,16 @@ for (const gate of required) {
   assert.equal(verification[gate], 0, `Failed/unexecuted gate ${gate}`);
   // Every gate needs a corresponding retained result, not only an optimistic status.
   assert(readFileSync(`/evidence/${gate}.txt`).length > 0, `Missing result evidence ${gate}`);
+}
+// Independent cross-check of retained sanitized discovery, not just worker booleans.
+for (const [name, titles] of Object.entries(inventories)) {
+  const report = JSON.parse(readFileSync(`/evidence/${name}-discovery.json`, 'utf8'));
+  assert.equal(report.format, name === 'c3-vite-proxy' ? 'node22-testsstream' : 'vitest-v3-json');
+  for (const key of ['exit', 'failed', 'skipped', 'pending', 'todo']) assert.equal(report[key], 0, `${name}:${key}`);
+  assert.equal(report.total, titles.length); assert.equal(report.passed, titles.length);
+  assert.equal(report.tests.length, titles.length);
+  assert.deepEqual(report.tests.map(t => t.title).sort(), [...titles].sort(), `Incomplete inventory ${name}`);
+  for (const test of report.tests) assert.equal(test.status, 'passed');
 }
 for (const command of ['full', 'production', 'tree']) assert.equal(audit[command], 0, `Failed audit command ${command}`);
 assert.equal(audit.parseError, undefined, 'Invalid audit evidence');

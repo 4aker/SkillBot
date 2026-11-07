@@ -7,5 +7,5 @@ export function sanitize(text) {
     .replace(/postgres(?:ql)?:\/\/[^\s]+/gi, '[REDACTED CONNECTION]')
     .replace(/\b[A-Za-z0-9_-]{43}\b/g, '[REDACTED TOKEN OR PROOF]')
     .replace(/\b[0-9a-f]{64}\b/gi, '[REDACTED DIGEST]')
-    .replace(/s0_(?:disposable|guest_app|guest)_fixture_only|c1_fixture_admin_only/g, '[REDACTED FIXTURE]');
+    .replace(/s0_(?:disposable|guest_app|guest|c2_probe)_fixture_only|c1_fixture_admin_only/g, '[REDACTED FIXTURE]');
 }

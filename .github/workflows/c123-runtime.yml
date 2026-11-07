@@ -39,13 +39,13 @@ jobs:
           path: runtime-config
           persist-credentials: false
           fetch-depth: 0
-      - name: Checkout immutable C3 subject (never merge ref)
+      - name: Checkout immutable PR15 test subject (never merge ref)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 901b43e06d0322140f49dd233548b8330e1917f6
+          ref: 59d4e249179a6ac3b82242787f07fdfc1d88a72e
           path: subject
           persist-credentials: false
-          fetch-depth: 1
+          fetch-depth: 0
       - name: Checkout actual workflow definition
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -61,7 +61,18 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C runtime-config rev-parse HEAD)" = "$CONFIG_SHA"
-          test "$(git -C subject rev-parse HEAD)" = 901b43e06d0322140f49dd233548b8330e1917f6
+          test "$(git -C subject rev-parse HEAD)" = 59d4e249179a6ac3b82242787f07fdfc1d88a72e
+          git -C subject merge-base --is-ancestor 901b43e06d0322140f49dd233548b8330e1917f6 HEAD
+          # Subject and config are SIBLINGS from C3, not descendants of each other.
+          # Exact subject contains only the five independently accepted additions.
+          printf '%b\n' \
+            'A\tapps/api/src/integration/c2-real-owner-sql.spec.ts' \
+            'A\tapps/api/src/integration/c3-real-db-http.spec.ts' \
+            'A\tapps/api/src/integration/disposable-fixture.ts' \
+            'A\tapps/web/test/c3-vite-proxy.test.mjs' \
+            'A\twork/task-15/S0-C123_INTEGRATION_TEST_HANDOFF.md' > /tmp/expected-subject-diff
+          git -C subject diff --name-status 901b43e06d0322140f49dd233548b8330e1917f6 HEAD > /tmp/actual-subject-diff
+          cmp /tmp/expected-subject-diff /tmp/actual-subject-diff
           test "$WORKFLOW_SHA" = "$MERGE_SHA"
           test "$(git -C workflow-definition rev-parse HEAD)" = "$WORKFLOW_SHA"
           cmp runtime-config/.github/workflows/c123-runtime.yml workflow-definition/.github/workflows/c123-runtime.yml
@@ -72,6 +83,9 @@ jobs:
           git -C runtime-config merge-base --is-ancestor e8892bbf3137b8d15011e97d2199dc7475d23652 901b43e06d0322140f49dd233548b8330e1917f6
           git -C runtime-config merge-base --is-ancestor 264cb2890d2e7db4af6f03d7dc4483196210298a 901b43e06d0322140f49dd233548b8330e1917f6
           test -z "$(git -C runtime-config diff --name-only 901b43e06d0322140f49dd233548b8330e1917f6 HEAD -- apps packages package.json package-lock.json)"
+          # Fail if configuration sneaks in anything outside reviewed CI/docs scope.
+          git -C runtime-config diff --name-only 901b43e06d0322140f49dd233548b8330e1917f6 HEAD > /tmp/config-paths
+          test -z "$(grep -Ev '^([.]github/c123-runtime/[^/]+|[.]github/workflows/c123-runtime[.]yml|work/task-15/S0-C123_QA_CONFIGURATION[.]md)$' /tmp/config-paths || true)"
           mkdir -p evidence
           printf 'config=%s\nsubject=%s\nworkflow=%s\nmerge=%s\n' "$CONFIG_SHA" "$(git -C subject rev-parse HEAD)" "$WORKFLOW_SHA" "$MERGE_SHA" > evidence/provenance.txt
           sha256sum subject/package-lock.json >> evidence/provenance.txt
@@ -86,6 +100,20 @@ jobs:
           docker pull "$PG_IMAGE"
           docker image inspect "$NODE_IMAGE" "$PG_IMAGE" --format '{{json .RepoDigests}}' > evidence/container-images.txt
           # No fixture credentials in the installed worktree. Copy only tracked source.
+          docker network create --internal c123-baseline-private
+          docker run -d --name c123-baseline-postgres --network c123-baseline-private \
+            --memory 1g --cpus 2 --pids-limit 256 --tmpfs /var/lib/postgresql/data:rw,size=768m \
+            -e POSTGRES_USER=c1_fixture_admin -e POSTGRES_PASSWORD=c1_fixture_admin_only \
+            -e POSTGRES_DB=skillbot_ci "$PG_IMAGE" \
+            -c log_min_error_statement=panic -c log_error_verbosity=terse -c log_parameter_max_length_on_error=0
+          for attempt in $(seq 1 30); do
+            if docker exec c123-baseline-postgres pg_isready -h 127.0.0.1 -p 5432 -U c1_fixture_admin -d skillbot_ci; then break; fi
+            sleep 1
+          done
+          docker exec -e PGPASSWORD=c1_fixture_admin_only c123-baseline-postgres \
+            psql -h 127.0.0.1 -p 5432 -U c1_fixture_admin -d skillbot_ci -v ON_ERROR_STOP=1 -c 'SELECT 1'
+          docker exec -i -e PGPASSWORD=c1_fixture_admin_only c123-baseline-postgres \
+            psql -h 127.0.0.1 -p 5432 -U c1_fixture_admin -d skillbot_ci -v ON_ERROR_STOP=1 < runtime-config/.github/c123-runtime/bootstrap.sql
           docker network create --internal c123-private
           docker run -d --name c123-postgres --network c123-private \
             --memory 1g --cpus 2 --pids-limit 256 --tmpfs /var/lib/postgresql/data:rw,size=768m \
@@ -121,7 +149,16 @@ jobs:
             -v "$PWD/worker:/work:ro" -v "$PWD/evidence:/evidence" \
             -v "$PWD/runtime-config/.github/c123-runtime:/ci:ro" -w /work \
             "$NODE_IMAGE" node /ci/audit.mjs
-      - name: QA and disposable DB (no external network, no host token)
+      - name: Unchanged S0-B baseline in separate disposable database
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 256 --memory 3g --cpus 2 \
+            --network container:c123-baseline-postgres -e HOME=/tmp -e CI=true -e GITHUB_ACTIONS=true \
+            -v "$PWD/worker:/work" -v "$PWD/evidence:/evidence" \
+            -v "$PWD/runtime-config/.github/c123-runtime:/ci:ro" -w /work \
+            "$NODE_IMAGE" node /ci/baseline.mjs
+      - name: QA and fresh C3-first disposable DB (no external network, no host token)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
           docker run --rm --user "$(id -u):$(id -g)" --cap-drop ALL \
@@ -141,6 +178,8 @@ jobs:
         if: ${{ always() }}
         run: |
           mkdir -p evidence
+          docker logs --timestamps c123-baseline-postgres > evidence/baseline-postgres.log 2>&1 || true
+          docker inspect --format '{{json .State}}' c123-baseline-postgres > evidence/baseline-postgres-state.json 2>&1 || true
           docker logs --timestamps c123-postgres > evidence/postgres.log 2>&1 || true
           docker inspect --format '{{json .State}}' c123-postgres > evidence/postgres-state.json 2>&1 || true
       - name: Retain allowlisted sanitized evidence only
@@ -159,10 +198,13 @@ jobs:
             evidence/health-*.json
             evidence/postgres.log
             evidence/postgres-state.json
+            evidence/baseline-postgres.log
+            evidence/baseline-postgres-state.json
+            evidence/*-discovery.json
           if-no-files-found: error
           retention-days: 30
       - name: Destroy fixture containers and private network
         if: ${{ always() }}
         run: |
-          docker rm -fv c123-postgres || true
-          docker network rm c123-private || true
+          docker rm -fv c123-postgres c123-baseline-postgres || true
+          docker network rm c123-private c123-baseline-private || true
