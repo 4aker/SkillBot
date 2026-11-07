@@ -4,6 +4,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { inWindow, sanitize, cutoff } from './evidence.mjs';
 import { inventories } from './inventories.mjs';
 import { discovery } from './discovery.mjs';
+import { prepareD1Fixture } from './d1-fixture.mjs';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 
@@ -16,6 +17,14 @@ const status = Object.fromEntries(['lint', 'typecheck', 'contracts', 'api-unit',
   'c2-real-owner-sql', 'c3-real-db-http', 'build', 'baseline-db', 'fixture-grants',
   'c1-concurrency', 'least-privilege', 'c1-runtime-lifecycle', 'health-regression'].map(name => [name, 'NOT_RUN']));
 writeFileSync('/evidence/verification-status.json', JSON.stringify(status, null, 2) + '\n');
+const phaseOrder = [];
+const d1Status = { 'd1-fixture-acl': 'NOT_RUN', 'd1-real-db-http': 'NOT_RUN' };
+writeFileSync('/evidence/d1-status.json', JSON.stringify(d1Status, null, 2) + '\n');
+// Scope is fixed for this preparation unit. Proxy/full CI are NOT executed or waived.
+record('web-unit', 'NOT_RUN_API_PG_SCOPE');
+record('c3-vite-proxy', 'NOT_RUN_C123_QA_02');
+writeFileSync('/evidence/web-unit.txt', 'NOT_RUN: separate Web/Playwright checkpoint\n');
+writeFileSync('/evidence/c3-vite-proxy.txt', 'NOT_RUN: C123-QA-02 remains OPEN\n');
 const common = { ...process.env, CI: 'true', GITHUB_ACTIONS: 'true',
   npm_config_ignore_scripts: 'true', npm_config_offline: 'true' };
 // Bound async fixture helpers at cutoff as well as synchronous child timeouts.
@@ -32,8 +41,19 @@ const testEnv = { ...common, PGHOST: '127.0.0.1', PGPORT: '5432', PGDATABASE: 's
 const integrationEnv = { ...appEnv, C123_INTEGRATION_TEST: 'DISPOSABLE_CI' };
 
 function record(name, code) {
-  status[name] = code;
-  writeFileSync('/evidence/verification-status.json', JSON.stringify(status, null, 2) + '\n');
+  if (Object.hasOwn(d1Status, name)) {
+    d1Status[name] = code;
+    writeFileSync('/evidence/d1-status.json', JSON.stringify(d1Status, null, 2) + '\n');
+  } else {
+    assert(Object.hasOwn(status, name), 'Unknown verification gate');
+    status[name] = code;
+    writeFileSync('/evidence/verification-status.json', JSON.stringify(status, null, 2) + '\n');
+  }
+  if (code === 0 && ['c3-real-db-http', 'c2-real-owner-sql', 'c1-concurrency', 'least-privilege',
+    'c1-runtime-lifecycle', 'd1-fixture-acl', 'd1-real-db-http'].includes(name)) {
+    phaseOrder.push(name);
+    writeFileSync('/evidence/phase-status.json', JSON.stringify({ completed: phaseOrder }) + '\n');
+  }
   console.log(name, code === 0 ? 'PASS' : `FAIL (${code})`);
 }
 function command(name, args, env = common) {
@@ -100,7 +120,7 @@ command('lint', ['run', 'lint']);
 command('typecheck', ['run', 'typecheck']);
 command('contracts', ['test', '--workspace', '@skillbot/contracts']); // includes unchanged B golden snapshots + C manifest
 command('api-unit', ['test', '--workspace', '@skillbot/api']); // C1 DB opt-in separately below
-command('web-unit', ['test', '--workspace', '@skillbot/web']);
+// Web/Vite/Playwright deliberately NOT_RUN in the bounded API/PG scope.
 command('c2-nest-ownership', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run', 'src/authorization']);
 command('c3-http-parser-cookie', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run', 'src/session-transport']);
 // Existing API tsconfig excludes specs: independently include their source in this gate.
@@ -140,16 +160,17 @@ if (baseline['baseline-db'] === 0) {
       '--outputFile=/tmp/c3-real-db-http.json'], integrationEnv);
     // No other real session allocator has run in this DB before C3's emptiness check.
     // Continue only after C3 succeeded and closed its contexts/pools.
-    if (httpPassed) command('c2-real-owner-sql', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
+    if (!httpPassed) throw new Error('C3 failed: C2/C1/D1 remain NOT_RUN');
+    const ownerPassed = command('c2-real-owner-sql', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
       'src/integration/c2-real-owner-sql.spec.ts', '--reporter=default', '--reporter=json',
       '--outputFile=/tmp/c2-real-owner-sql.json'], integrationEnv);
-    proxyGate(); // loopback ports3000/5173; collision fails, never kill another process
-    if (!httpPassed) throw new Error('C3 fresh DB suite failed; later real-session gates remain NOT_RUN');
+    if (!ownerPassed) throw new Error('C2 original domain-blind ACL/42501 failed: C1/D1 remain NOT_RUN');
     await waitBootstrapWindow();
-    command('c1-concurrency', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
+    const concurrencyPassed = command('c1-concurrency', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
       'src/guest-sessions/guest-session.postgres.spec.ts', '--reporter=default', '--reporter=json',
       '--outputFile=/tmp/c1-concurrency.json'], testEnv);
-    await gate('least-privilege', async () => {
+    if (!concurrencyPassed) throw new Error('C1 concurrency failed: D1 remains NOT_RUN');
+    const privilegePassed = await gate('least-privilege', async () => {
       const app = client('s0_guest_app', 's0_guest_app_fixture_only');
       await app.connect();
       try {
@@ -192,8 +213,9 @@ if (baseline['baseline-db'] === 0) {
         writeFileSync('/evidence/least-privilege-identity.json', JSON.stringify(identity,null,2)+'\n');
       } finally { await app.end(); }
     });
+    if (!privilegePassed) throw new Error('Original C1 negative ACL failed: D1 remains NOT_RUN');
     if (built) {
-      await gate('c1-runtime-lifecycle', async () => {
+      const lifecyclePassed = await gate('c1-runtime-lifecycle', async () => {
         await waitBootstrapWindow();
         // Exercise real Nest provider composition using only approved fixture target.
         Object.assign(process.env, appEnv);
@@ -229,7 +251,8 @@ if (baseline['baseline-db'] === 0) {
           assert(!JSON.stringify(created).includes(first));
         } finally { await context.close(); }
       });
-      await gate('health-regression', async () => {
+      if (!lifecyclePassed) throw new Error('C1 lifecycle failed: D1 remains NOT_RUN');
+      const healthPassed = await gate('health-regression', async () => {
         async function check(port, dbPort, expectedStatus) {
           let output = '';
           const api = spawn('node', ['apps/api/dist/main.js'], { env: { ...appEnv,
@@ -263,6 +286,21 @@ if (baseline['baseline-db'] === 0) {
         await check(3000,5432,200);
         await check(3001,1,503);
       });
+      if (!healthPassed) throw new Error('Health regression failed: D1 remains NOT_RUN');
+      // Do not expand ACLs merely because individual C-only SQL tests exited0.
+      // All API compile/contract/unit/prior-phase evidence must already be numeric0.
+      const prerequisites = Object.keys(status).filter(name => !['web-unit', 'c3-vite-proxy'].includes(name));
+      assert(prerequisites.every(name => status[name] === 0), 'D1 prerequisite failed or NOT_RUN');
+      const security = JSON.parse(readFileSync('/evidence/audit-status.json', 'utf8'));
+      assert(security.securityDisposition === 'CLEAR' && security.full === 0 && security.production === 0 &&
+        security.tree === 0 && security.fullClear === true && security.productionClear === true && !security.parseError,
+      'D1 ACL transition blocked by audit HOLD');
+      const ready = await gate('d1-fixture-acl', async () => {
+        await prepareD1Fixture(client);
+      });
+      if (ready) command('d1-real-db-http', ['exec', '--workspace', '@skillbot/api', '--', 'vitest', 'run',
+        'src/journeys/journey.postgres-http.spec.ts', '--reporter=default', '--reporter=json',
+        '--outputFile=/tmp/d1-real-db-http.json'], { ...appEnv, D1_JOURNEY_TEST: 'DISPOSABLE_CI' });
     } else { record('c1-runtime-lifecycle','NOT_RUN_BUILD_FAILED'); record('health-regression','NOT_RUN_BUILD_FAILED'); }
   } else { record('c1-concurrency','NOT_RUN_GRANTS_FAILED'); record('least-privilege','NOT_RUN_GRANTS_FAILED'); }
 } else { record('fixture-grants','NOT_RUN_BASELINE_DB_FAILED'); record('c1-concurrency','NOT_RUN_BASELINE_DB_FAILED'); }

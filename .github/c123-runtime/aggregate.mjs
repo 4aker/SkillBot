@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { inWindow } from './evidence.mjs';
 import { inventories } from './inventories.mjs';
+const apiOnly = process.argv.length === 3 && process.argv[2] === '--api-pg';
+assert(apiOnly || process.argv.length === 2, 'Unknown aggregate scope');
+if (apiOnly) writeFileSync('/evidence/api-pg-status.json', JSON.stringify({ scope: 'API_PG_ONLY', result: 'NOT_PASS' }) + '\n');
 
 // Deliberately independent of a worker-reported all-values-zero shortcut.
 const required = [
@@ -26,7 +30,13 @@ const verification = JSON.parse(readFileSync('/evidence/verification-status.json
 object(audit); object(verification);
 console.log({ audit, verification });
 assert.deepEqual(Object.keys(verification).sort(), [...required].sort(), 'Missing/unknown verification gate');
-for (const gate of required) {
+const scopeRequired = apiOnly ? required.filter(name => !['web-unit', 'c3-vite-proxy'].includes(name)) : required;
+if (apiOnly) {
+  assert(inWindow(), 'Original cutoff expired');
+  assert.equal(verification['web-unit'], 'NOT_RUN_API_PG_SCOPE');
+  assert.equal(verification['c3-vite-proxy'], 'NOT_RUN_C123_QA_02');
+}
+for (const gate of scopeRequired) {
   assert.equal(typeof verification[gate], 'number', `Non-numeric gate ${gate}`);
   assert.equal(verification[gate], 0, `Failed/unexecuted gate ${gate}`);
   // Every gate needs a corresponding retained result, not only an optimistic status.
@@ -34,6 +44,7 @@ for (const gate of required) {
 }
 // Independent cross-check of retained sanitized discovery, not just worker booleans.
 for (const [name, titles] of Object.entries(inventories)) {
+  if (apiOnly && name === 'c3-vite-proxy') continue;
   const report = JSON.parse(readFileSync(`/evidence/${name}-discovery.json`, 'utf8'));
   assert.equal(report.format, name === 'c3-vite-proxy' ? 'node22-testsstream' : 'vitest-v3-json');
   for (const key of ['exit', 'failed', 'skipped', 'pending', 'todo']) assert.equal(report[key], 0, `${name}:${key}`);
@@ -56,4 +67,32 @@ for (const name of ['full', 'production']) {
   assert.equal(Object.keys(report.vulnerabilities).length, 0, 'Unresolved raw advisory');
   zeroCounts(report.metadata?.vulnerabilities);
 }
-console.log('All required runtime gates executed successfully; full and production audits clear.');
+if (apiOnly) {
+  const phases = JSON.parse(readFileSync('/evidence/phase-status.json', 'utf8'));
+  assert.deepEqual(phases, { completed: ['c3-real-db-http', 'c2-real-owner-sql', 'c1-concurrency',
+    'least-privilege', 'c1-runtime-lifecycle', 'd1-fixture-acl', 'd1-real-db-http'] }, 'Missing/reordered phases');
+  const d1 = JSON.parse(readFileSync('/evidence/d1-status.json', 'utf8'));
+  assert.deepEqual(d1, { 'd1-fixture-acl': 0, 'd1-real-db-http': 0 }, 'D1 missing/failed/unexecuted');
+  for (const name of Object.keys(d1)) assert(readFileSync(`/evidence/${name}.txt`).length > 0);
+  const acl = JSON.parse(readFileSync('/evidence/d1-acl-identity.json', 'utf8'));
+  assert.equal(acl.scope, 'DISPOSABLE_D1_ONLY');
+  for (const key of ['expected42501', 'defaultAclEmpty', 'publicTableAclEmpty', 'forUpdateGuestAndJourney', 'existingC2TargetValidated']) assert.equal(acl[key], true);
+  assert.equal(acl.d1FixtureCollision, false);
+  assert.equal(acl.originalDenials, 3); assert.equal(acl.expandedDenials, 21);
+  assert.equal(acl.before.effectiveAclExact, true); assert.equal(acl.after.effectiveAclExact, true);
+  assert.equal(acl.before.tablesChecked, 10); assert.equal(acl.after.tablesChecked, 10);
+  assert(acl.before.columnsChecked > 0 && acl.before.columnsChecked === acl.after.columnsChecked);
+  assert.deepEqual(acl.identities, [
+    { role: 's0_migrator', pg17: true, nonPrivileged: true, memberships: 0 },
+    { role: 's0_guest_app', pg17: true, nonPrivileged: true, memberships: 0 },
+  ]);
+  assert.equal(acl.seedAuthority, 'MIGRATOR_ONLY_NO_RUNTIME_CATALOGUE_WRITES');
+  assert.deepEqual(acl.lifecycle, { rotated: true, revoked: true, expired: true,
+    staleCreateSelect401: 6, noExtraJourneyOrSelection: true });
+  assert.deepEqual(acl.interleaving, { pgBlockObserved: true, d1CommitThenRevoke: true, staleD1Write401: true, journeyCount: 1 });
+  assert(inWindow(), 'Original cutoff expired');
+  writeFileSync('/evidence/api-pg-status.json', JSON.stringify({ scope: 'API_PG_ONLY', result: 'API_PG_PASS',
+    fullCi: 'NOT_PASS', proxy: 'NOT_RUN_C123_QA_02', browser: 'NOT_RUN', required: scopeRequired,
+    scopedTests: { c3: 7, c2: 7, c1: 7, d1: 8 }, d1, securityDisposition: 'CLEAR' }, null, 2) + '\n');
+  console.log('API_PG_PASS only; proxy/browser NOT_RUN; full CI NOT_PASS.');
+} else console.log('All required runtime gates executed successfully; full and production audits clear.');

@@ -1,5 +1,16 @@
-// Fixed exact titles independently reviewed on SUBJECT 59d4e249179a6ac3b82242787f07fdfc1d88a72e.
+// Exact C123 titles unchanged from PR15; D1 titles from accepted 7ca67fce.
+// Bound together on integration SUBJECT 4ccf0ba48856fad979790b0dfb74795b727317d2.
 export const inventories = {
+  'd1-real-db-http': [
+    'both A and B persist an unselected journey, explicit selection same fixture/target and owner',
+    'guest B cannot read/select guest A: foreign and unknown404 same safe envelope excluding correlation id',
+    'invalid/missing cookie401 and wrong Origin/proof403 do not allocate',
+    'unknown/ambiguous/forged/duplicate/oversized input never allocates orphan resources',
+    'query/body-owner/method override and unsupported media cannot bypass strict DTOs',
+    'wrong revision/foreign fixture/forged target denied, original unselected journey unchanged',
+    'real transaction failure after INSERT rolls back without orphan row or success',
+    'real expired/revoked guest denied; stale server context rechecked before SQL write',
+  ],
   'c1-concurrency': [
     'two concurrent rotate calls yield exactly one winner, same owner/expiry, old digest invalid',
     'rotate first: stale revoke cannot revoke winning new token or fall back to UUID',

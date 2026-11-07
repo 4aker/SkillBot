@@ -39,10 +39,10 @@ jobs:
           path: runtime-config
           persist-credentials: false
           fetch-depth: 0
-      - name: Checkout immutable PR15 test subject (never merge ref)
+      - name: Checkout immutable accepted D1 plus PR15 integration subject (never merge ref)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 59d4e249179a6ac3b82242787f07fdfc1d88a72e
+          ref: 4ccf0ba48856fad979790b0dfb74795b727317d2
           path: subject
           persist-credentials: false
           fetch-depth: 0
@@ -61,17 +61,20 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C runtime-config rev-parse HEAD)" = "$CONFIG_SHA"
-          test "$(git -C subject rev-parse HEAD)" = 59d4e249179a6ac3b82242787f07fdfc1d88a72e
+          test "$(git -C subject rev-parse HEAD)" = 4ccf0ba48856fad979790b0dfb74795b727317d2
+          git -C subject merge-base --is-ancestor 7ca67fce38b5a4f4c863dd4deba34c19cde4220a HEAD
+          test "$(git -C subject rev-parse HEAD^)" = 7ca67fce38b5a4f4c863dd4deba34c19cde4220a
           git -C subject merge-base --is-ancestor 901b43e06d0322140f49dd233548b8330e1917f6 HEAD
           # Subject and config are SIBLINGS from C3, not descendants of each other.
-          # Exact subject contains only the five independently accepted additions.
+          # Exact D1 tree fixed by accepted parent SHA; only five byte-identical PR15 additions.
+          git -C subject diff --exit-code 59d4e249179a6ac3b82242787f07fdfc1d88a72e HEAD -- apps/api/src/integration apps/web/test/c3-vite-proxy.test.mjs work/task-15/S0-C123_INTEGRATION_TEST_HANDOFF.md
           printf '%b\n' \
             'A\tapps/api/src/integration/c2-real-owner-sql.spec.ts' \
             'A\tapps/api/src/integration/c3-real-db-http.spec.ts' \
             'A\tapps/api/src/integration/disposable-fixture.ts' \
             'A\tapps/web/test/c3-vite-proxy.test.mjs' \
             'A\twork/task-15/S0-C123_INTEGRATION_TEST_HANDOFF.md' > /tmp/expected-subject-diff
-          git -C subject diff --name-status 901b43e06d0322140f49dd233548b8330e1917f6 HEAD > /tmp/actual-subject-diff
+          git -C subject diff --name-status 7ca67fce38b5a4f4c863dd4deba34c19cde4220a HEAD > /tmp/actual-subject-diff
           cmp /tmp/expected-subject-diff /tmp/actual-subject-diff
           test "$WORKFLOW_SHA" = "$MERGE_SHA"
           test "$(git -C workflow-definition rev-parse HEAD)" = "$WORKFLOW_SHA"
@@ -167,6 +170,13 @@ jobs:
             -v "$PWD/worker:/work" -v "$PWD/evidence:/evidence" \
             -v "$PWD/runtime-config/.github/c123-runtime:/ci:ro" -w /work \
             "$NODE_IMAGE" node /ci/verify.mjs
+      - name: Record narrow API-PG evidence (not full CI or proxy PASS)
+        if: ${{ !cancelled() }}
+        run: |
+          docker run --rm --network none --user "$(id -u):$(id -g)" --cap-drop ALL \
+            --security-opt no-new-privileges --pids-limit 64 --memory 256m --cpus 1 \
+            -v "$PWD/evidence:/evidence" -v "$PWD/runtime-config/.github/c123-runtime:/ci:ro" \
+            "$NODE_IMAGE" node /ci/aggregate.mjs --api-pg
       - name: Aggregate exact expected gates (missing/NOT_RUN is failure)
         if: ${{ !cancelled() }}
         run: |
