@@ -39,10 +39,10 @@ jobs:
           path: runtime-config
           persist-credentials: false
           fetch-depth: 0
-      - name: Checkout immutable PR20 explicit-provider subject (never merge ref)
+      - name: Checkout immutable PR21 fixture-correction subject (never merge ref)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: fea695053310cce46b31b4f74c28514e70f78705
+          ref: ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4
           path: subject
           persist-credentials: false
           fetch-depth: 0
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C runtime-config rev-parse HEAD)" = "$CONFIG_SHA"
-          test "$(git -C subject rev-parse HEAD)" = fea695053310cce46b31b4f74c28514e70f78705
+          test "$(git -C subject rev-parse HEAD)" = ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4
           git -C subject merge-base --is-ancestor 7ca67fce38b5a4f4c863dd4deba34c19cde4220a HEAD
           test "$(git -C subject rev-parse 4ccf0ba48856fad979790b0dfb74795b727317d2^@)" = 7ca67fce38b5a4f4c863dd4deba34c19cde4220a
           git -C subject merge-base --is-ancestor 4ccf0ba48856fad979790b0dfb74795b727317d2 HEAD
@@ -88,19 +88,34 @@ jobs:
           test "$(git -C subject rev-parse 514ca6a7fc6bd3070303416099eefeadeb27180c:apps/api/src/authorization/private-handlers.spec.ts)" = 7e343b7f92e65c29d8a8e363538309bc4ff765ec
           test "$(git -C subject rev-parse 514ca6a7fc6bd3070303416099eefeadeb27180c:apps/api/src/integration/c3-real-db-http.spec.ts)" = 8cdbe1ea2c7a6c630630f36ccbb2470d0471c258
           test "$(git -C subject rev-parse 514ca6a7fc6bd3070303416099eefeadeb27180c:apps/api/src/journeys/journey-http.policy.spec.ts)" = a94b85776a68cab97178c26306514f521ea89eb7
-          test "$(git -C subject rev-parse HEAD:apps/api/src/authorization/private-handlers.spec.ts)" = 7e343b7f92e65c29d8a8e363538309bc4ff765ec
-          test "$(git -C subject rev-parse HEAD:apps/api/src/integration/c3-real-db-http.spec.ts)" = 8cdbe1ea2c7a6c630630f36ccbb2470d0471c258
+          test "$(git -C subject rev-parse fea695053310cce46b31b4f74c28514e70f78705:apps/api/src/authorization/private-handlers.spec.ts)" = 7e343b7f92e65c29d8a8e363538309bc4ff765ec
+          test "$(git -C subject rev-parse fea695053310cce46b31b4f74c28514e70f78705:apps/api/src/integration/c3-real-db-http.spec.ts)" = 8cdbe1ea2c7a6c630630f36ccbb2470d0471c258
+          test "$(git -C subject rev-parse fea695053310cce46b31b4f74c28514e70f78705:apps/api/src/journeys/journey-http.policy.spec.ts)" = a94b85776a68cab97178c26306514f521ea89eb7
           test "$(git -C subject rev-parse HEAD:apps/api/src/journeys/journey-http.policy.spec.ts)" = a94b85776a68cab97178c26306514f521ea89eb7
           # PR20: sole direct PR19 child, exactly two modified module files, exact reviewed content.
           git -C subject merge-base --is-ancestor 514ca6a7fc6bd3070303416099eefeadeb27180c HEAD
-          test "$(git -C subject rev-parse HEAD^@)" = 514ca6a7fc6bd3070303416099eefeadeb27180c
+          test "$(git -C subject rev-parse fea695053310cce46b31b4f74c28514e70f78705^@)" = 514ca6a7fc6bd3070303416099eefeadeb27180c
           printf '%b\n' \
             'M\tapps/api/src/authorization/private-authorization.module.ts' \
             'M\tapps/api/src/guest-sessions/guest-session.module.ts' > /tmp/expected-provider-diff
-          git -C subject diff --name-status 514ca6a7fc6bd3070303416099eefeadeb27180c HEAD > /tmp/actual-provider-diff
+          git -C subject diff --name-status 514ca6a7fc6bd3070303416099eefeadeb27180c fea695053310cce46b31b4f74c28514e70f78705 > /tmp/actual-provider-diff
           cmp /tmp/expected-provider-diff /tmp/actual-provider-diff
+          test "$(git -C subject rev-parse fea695053310cce46b31b4f74c28514e70f78705:apps/api/src/authorization/private-authorization.module.ts)" = 5ab8fabd067afd2117f2868be2a7ba288ec45749
+          test "$(git -C subject rev-parse fea695053310cce46b31b4f74c28514e70f78705:apps/api/src/guest-sessions/guest-session.module.ts)" = 7bb4de9fc1058618a0690fe3b6fc21a441950079
           test "$(git -C subject rev-parse HEAD:apps/api/src/authorization/private-authorization.module.ts)" = 5ab8fabd067afd2117f2868be2a7ba288ec45749
           test "$(git -C subject rev-parse HEAD:apps/api/src/guest-sessions/guest-session.module.ts)" = 7bb4de9fc1058618a0690fe3b6fc21a441950079
+          # PR21: sole direct PR20 child; only the three source-reviewed test fixture corrections.
+          git -C subject merge-base --is-ancestor fea695053310cce46b31b4f74c28514e70f78705 HEAD
+          test "$(git -C subject rev-parse HEAD^@)" = fea695053310cce46b31b4f74c28514e70f78705
+          printf '%b\n' \
+            'M\tapps/api/src/authorization/private-handlers.spec.ts' \
+            'M\tapps/api/src/integration/c3-real-db-http.spec.ts' \
+            'M\tapps/api/src/session-transport/session-http.spec.ts' > /tmp/expected-fixture-diff
+          git -C subject diff --name-status fea695053310cce46b31b4f74c28514e70f78705 HEAD > /tmp/actual-fixture-diff
+          cmp /tmp/expected-fixture-diff /tmp/actual-fixture-diff
+          test "$(git -C subject rev-parse HEAD:apps/api/src/authorization/private-handlers.spec.ts)" = 26940adfaa51d6c01284006fcf4fd293d2e656d7
+          test "$(git -C subject rev-parse HEAD:apps/api/src/integration/c3-real-db-http.spec.ts)" = 4f8d536d0414628cf34e00277cc67085914b309e
+          test "$(git -C subject rev-parse HEAD:apps/api/src/session-transport/session-http.spec.ts)" = f82a84a7adf92292071e1a273606578af39d80db
           test "$WORKFLOW_SHA" = "$MERGE_SHA"
           test "$(git -C workflow-definition rev-parse HEAD)" = "$WORKFLOW_SHA"
           cmp runtime-config/.github/workflows/c123-runtime.yml workflow-definition/.github/workflows/c123-runtime.yml
