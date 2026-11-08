@@ -39,8 +39,17 @@ export class GuestSessionModule {
           },
         },
         GuestCookiePolicy,
-        GuestSessionRepository,
-        GuestSessionService,
+        {
+          provide: GuestSessionRepository,
+          useFactory: (db: DbService) => new GuestSessionRepository(db),
+          inject: [DbService],
+        },
+        {
+          provide: GuestSessionService,
+          useFactory: (repository: GuestSessionRepository, cookies: GuestCookiePolicy, sessionOptions: GuestSessionOptions) =>
+            new GuestSessionService(repository, cookies, sessionOptions),
+          inject: [GuestSessionRepository, GuestCookiePolicy, GUEST_SESSION_OPTIONS],
+        },
       ],
       exports: [GuestSessionService, GuestCookiePolicy, DbService],
     };
