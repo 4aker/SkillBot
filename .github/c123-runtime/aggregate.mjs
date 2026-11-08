@@ -50,7 +50,7 @@ for (const gate of scopeRequired) {
 for (const [name, titles] of Object.entries(inventories)) {
   if (apiScope && name === 'c3-vite-proxy') continue;
   const report = JSON.parse(readFileSync(`/evidence/${name}-discovery.json`, 'utf8'));
-  assert.equal(report.format, name === 'c3-vite-proxy' ? 'node22-testsstream' : 'vitest-v3-json');
+  assert.equal(report.format, name === 'c3-vite-proxy' ? 'node22-testsstream' : 'vitest-v4-json');
   for (const key of ['exit', 'failed', 'skipped', 'pending', 'todo']) assert.equal(report[key], 0, `${name}:${key}`);
   assert.equal(report.total, titles.length); assert.equal(report.passed, titles.length);
   assert.equal(report.tests.length, titles.length);

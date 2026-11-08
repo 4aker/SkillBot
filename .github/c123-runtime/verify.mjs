@@ -13,6 +13,12 @@ import { randomBytes, randomUUID } from 'node:crypto';
 // receives synthetic CI/PG values. No .env loader or external database target.
 const require = createRequire('/work/package.json');
 const { Client } = require('pg');
+const apiRequire = createRequire('/work/apps/api/package.json');
+const webRequire = createRequire('/work/apps/web/package.json');
+const toolchain = { apiVitest: apiRequire('vitest/package.json').version,
+  webVitest: webRequire('vitest/package.json').version, typescriptEslint: require('typescript-eslint/package.json').version };
+assert.deepEqual(toolchain, { apiVitest: '4.1.12', webVitest: '4.1.12', typescriptEslint: '8.72.1' });
+writeFileSync('/evidence/toolchain.txt', JSON.stringify(toolchain) + '\n');
 const status = Object.fromEntries(['lint', 'typecheck', 'contracts', 'api-unit', 'web-unit',
   'test-source-typecheck', 'c2-nest-ownership', 'c3-http-parser-cookie', 'c3-vite-proxy',
   'c2-real-owner-sql', 'c3-real-db-http', 'build', 'baseline-db', 'fixture-grants',
@@ -64,7 +70,7 @@ function command(name, args, env = common) {
   let code = result.status ?? 'PROCESS_ERROR_OR_TIMEOUT';
   if (name in inventories) {
     try {
-      const resultEvidence = discovery(name, 'vitest-v3-json', readFileSync(`/tmp/${name}.json`, 'utf8'), code);
+      const resultEvidence = discovery(name, 'vitest-v4-json', readFileSync(`/tmp/${name}.json`, 'utf8'), code);
       writeFileSync(`/evidence/${name}-discovery.json`, JSON.stringify(resultEvidence, null, 2) + '\n');
     } catch { code = 'FAILED_OR_INCOMPLETE_DISCOVERY'; }
   }

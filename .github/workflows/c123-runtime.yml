@@ -21,7 +21,7 @@ jobs:
       github.repository == '4aker/SkillBot' &&
       github.event.pull_request.head.repo.full_name == '4aker/SkillBot' &&
       github.event.pull_request.base.repo.full_name == '4aker/SkillBot' &&
-      github.event.pull_request.head.ref == 'ci/task-15-c123-runtime-review' &&
+      github.event.pull_request.head.ref == 'ci/task-15-d1-toolchain-verification' &&
       github.event.pull_request.base.ref == 'feature/task-15-s0c3-session-transport' &&
       github.event.pull_request.base.sha == '901b43e06d0322140f49dd233548b8330e1917f6' &&
       vars.C123_RUNTIME_REVIEWED_CONFIG_SHA != '' &&
@@ -39,10 +39,10 @@ jobs:
           path: runtime-config
           persist-credentials: false
           fetch-depth: 0
-      - name: Checkout immutable PR21 fixture-correction subject (never merge ref)
+      - name: Checkout immutable D1 and patched-toolchain subject (never merge ref)
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4
+          ref: e9b91c65b1fe77a46291dacb6d0dbae3019c6ef2
           path: subject
           persist-credentials: false
           fetch-depth: 0
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git -C runtime-config rev-parse HEAD)" = "$CONFIG_SHA"
-          test "$(git -C subject rev-parse HEAD)" = ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4
+          test "$(git -C subject rev-parse HEAD)" = e9b91c65b1fe77a46291dacb6d0dbae3019c6ef2
           git -C subject merge-base --is-ancestor 7ca67fce38b5a4f4c863dd4deba34c19cde4220a HEAD
           test "$(git -C subject rev-parse 4ccf0ba48856fad979790b0dfb74795b727317d2^@)" = 7ca67fce38b5a4f4c863dd4deba34c19cde4220a
           git -C subject merge-base --is-ancestor 4ccf0ba48856fad979790b0dfb74795b727317d2 HEAD
@@ -106,16 +106,40 @@ jobs:
           test "$(git -C subject rev-parse HEAD:apps/api/src/guest-sessions/guest-session.module.ts)" = 7bb4de9fc1058618a0690fe3b6fc21a441950079
           # PR21: sole direct PR20 child; only the three source-reviewed test fixture corrections.
           git -C subject merge-base --is-ancestor fea695053310cce46b31b4f74c28514e70f78705 HEAD
-          test "$(git -C subject rev-parse HEAD^@)" = fea695053310cce46b31b4f74c28514e70f78705
+          test "$(git -C subject rev-parse ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4^@)" = fea695053310cce46b31b4f74c28514e70f78705
           printf '%b\n' \
             'M\tapps/api/src/authorization/private-handlers.spec.ts' \
             'M\tapps/api/src/integration/c3-real-db-http.spec.ts' \
             'M\tapps/api/src/session-transport/session-http.spec.ts' > /tmp/expected-fixture-diff
-          git -C subject diff --name-status fea695053310cce46b31b4f74c28514e70f78705 HEAD > /tmp/actual-fixture-diff
+          git -C subject diff --name-status fea695053310cce46b31b4f74c28514e70f78705 ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4 > /tmp/actual-fixture-diff
           cmp /tmp/expected-fixture-diff /tmp/actual-fixture-diff
           test "$(git -C subject rev-parse HEAD:apps/api/src/authorization/private-handlers.spec.ts)" = 26940adfaa51d6c01284006fcf4fd293d2e656d7
           test "$(git -C subject rev-parse HEAD:apps/api/src/integration/c3-real-db-http.spec.ts)" = 4f8d536d0414628cf34e00277cc67085914b309e
           test "$(git -C subject rev-parse HEAD:apps/api/src/session-transport/session-http.spec.ts)" = f82a84a7adf92292071e1a273606578af39d80db
+          # Preserve historical PR21 blobs explicitly as well as at final HEAD.
+          test "$(git -C subject rev-parse ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4:apps/api/src/authorization/private-handlers.spec.ts)" = 26940adfaa51d6c01284006fcf4fd293d2e656d7
+          test "$(git -C subject rev-parse ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4:apps/api/src/integration/c3-real-db-http.spec.ts)" = 4f8d536d0414628cf34e00277cc67085914b309e
+          test "$(git -C subject rev-parse ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4:apps/api/src/session-transport/session-http.spec.ts)" = f82a84a7adf92292071e1a273606578af39d80db
+          # D1 fixture-only correction is a distinct sole-parent delta.
+          test "$(git -C subject rev-parse 80dd14f08414729db893129968b469cc6cd9f76d^@)" = ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4
+          printf '%b\n' 'M\tapps/api/src/journeys/journey.postgres-http.spec.ts' > /tmp/expected-d1-diff
+          git -C subject diff --name-status ea946b53ee27bfcd3ae913bfe0545b3cf36b89c4 80dd14f08414729db893129968b469cc6cd9f76d > /tmp/actual-d1-diff
+          cmp /tmp/expected-d1-diff /tmp/actual-d1-diff
+          test "$(git -C subject rev-parse 80dd14f08414729db893129968b469cc6cd9f76d:apps/api/src/journeys/journey.postgres-http.spec.ts)" = 9a0fd35ed86b07dd49ee149c85e5eff11af30eac
+          test "$(git -C subject rev-parse HEAD:apps/api/src/journeys/journey.postgres-http.spec.ts)" = 9a0fd35ed86b07dd49ee149c85e5eff11af30eac
+          # Toolchain-only delta: generated lock, exact manifests; no application edits.
+          test "$(git -C subject rev-parse HEAD^@)" = 80dd14f08414729db893129968b469cc6cd9f76d
+          printf '%b\n' \
+            'M\tapps/api/package.json' \
+            'M\tapps/web/package.json' \
+            'M\tpackage-lock.json' \
+            'M\tpackage.json' > /tmp/expected-toolchain-diff
+          git -C subject diff --name-status 80dd14f08414729db893129968b469cc6cd9f76d HEAD > /tmp/actual-toolchain-diff
+          cmp /tmp/expected-toolchain-diff /tmp/actual-toolchain-diff
+          test "$(git -C subject rev-parse HEAD:package.json)" = 8623557bf6eef804ffb9e62eba9236d25c6fd64d
+          test "$(git -C subject rev-parse HEAD:package-lock.json)" = 69b44f27279ac0c0dc3c85350a8a8fc5c2dd64a1
+          test "$(git -C subject rev-parse HEAD:apps/api/package.json)" = 3e0bb68f0c6905c92b7e714c90530d11444b6024
+          test "$(git -C subject rev-parse HEAD:apps/web/package.json)" = dfcc65f628bb85298229fdce4576248827af262d
           test "$WORKFLOW_SHA" = "$MERGE_SHA"
           test "$(git -C workflow-definition rev-parse HEAD)" = "$WORKFLOW_SHA"
           cmp runtime-config/.github/workflows/c123-runtime.yml workflow-definition/.github/workflows/c123-runtime.yml

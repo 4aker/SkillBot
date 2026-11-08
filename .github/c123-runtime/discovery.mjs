@@ -6,13 +6,14 @@ export function discovery(name, format, raw, exit) {
   assert.equal(exit, 0, 'Numeric process exit0 required');
   const expected = inventories[name]; assert(expected, 'Unknown reviewed inventory');
   let tests;
-  if (format === 'vitest-v3-json') {
+  if (format === 'vitest-v4-json') {
     const report = JSON.parse(raw);
     assert.equal(report.success, true);
     assert.equal(report.numTotalTests, expected.length);
     assert.equal(report.numPassedTests, expected.length);
     assert.equal(report.numPendingTests, 0); assert.equal(report.numFailedTests, 0);
-    for (const key of ['numTodoTests', 'numSkippedTests']) if (key in report) assert.equal(report[key], 0);
+    assert.equal(report.numTodoTests, 0);
+    if ('numSkippedTests' in report) assert.equal(report.numSkippedTests, 0);
     tests = report.testResults.flatMap(suite => suite.assertionResults).map(test => ({ title: test.title, status: test.status }));
   } else {
     assert.equal(format, 'node22-testsstream');
