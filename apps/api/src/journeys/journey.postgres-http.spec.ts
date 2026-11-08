@@ -4,9 +4,10 @@ import { NestFactory } from '@nestjs/core';
 import { Pool, type PoolClient } from 'pg';
 import type { DbService } from '../db/db.service';
 import { SyntheticFixtureResolver } from '../fixtures/synthetic-fixture.resolver';
+import { request as httpRequest, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { CreateJourneyRequestSchema, ErrorResponseSchema, ResolvedJourneyResponseSchema } from '@skillbot/contracts';
 import { issueContext, requestContext } from '../authorization/authorization-context';
 import { csrfProof } from '../authorization/csrf-proof';
@@ -28,7 +29,23 @@ const options: GuestSessionOptions = { profile: 'disposable-test', ttlSeconds: 6
   cookie: { profile: 'loopback-http', origin, apiBindHost: '127.0.0.1' } };
 
 describe.skipIf(!enabled)('D1 actual PostgreSQL17 + Nest two-guest routes — NOT RUN', () => {
-  let app: INestApplication, base: string, setup: Pool;
+  let app: INestApplication, port: number, setup: Pool;
+  // Rejected D1 403 predicate remains UNKNOWN until actual request evidence is observed.
+  // Do not retain guest token/proof/body/SQL; only project safe received envelope data.
+  const envelopes: Array<{ names: string[]; host: string[]; origin: string[]; site: string[] }> = [];
+  function envelope(request: IncomingMessage) {
+    const names: string[] = [], host: string[] = [], origins: string[] = [], site: string[] = [];
+    for (let i = 0; i < request.rawHeaders.length; i += 2) {
+      const name = request.rawHeaders[i]!.toLowerCase(), value = request.rawHeaders[i + 1];
+      names.push(name.startsWith('x-forwarded-') ? '[FORWARDED]' :
+        ['host', 'origin', 'sec-fetch-site', 'cookie', 'x-csrf-token', 'content-type', 'content-length',
+          'connection', 'transfer-encoding', 'forwarded', 'if-none-match', 'x-http-method-override'].includes(name) ? name : '[OTHER]');
+      if (name === 'host') host.push(value === '127.0.0.1:3000' ? value : '[UNEXPECTED]');
+      if (name === 'origin') origins.push(value === origin ? value : '[UNEXPECTED]');
+      if (name === 'sec-fetch-site') site.push(value === 'same-origin' ? value : '[UNEXPECTED]');
+    }
+    return { names, host, origin: origins, site };
+  }
   const guests: { owner: string; token: string; expires: string }[] = [];
   const requestA = { entryPath: 'A', intent: 'Summarize meeting notes' } as const;
   const requestB = { entryPath: 'B', knownSkill: { kind: 'URL', value: 'https://fixtures.skillbot.invalid/meeting-notes' } } as const;
@@ -64,15 +81,41 @@ describe.skipIf(!enabled)('D1 actual PostgreSQL17 + Nest two-guest routes — NO
     } finally { await runtime.end(); }
     app = await NestFactory.create(JourneyTestModule.forDisposableTest(options), { bodyParser: false, logger: false });
     const graph = app.getHttpAdapter().getInstance(); graph.disable('etag'); graph.set('trust proxy', false);
-    await app.listen(0, '127.0.0.1'); base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
+    app.use((request: IncomingMessage, _response: unknown, next: () => void) => {
+      envelopes.push(envelope(request)); next();
+    });
+    await app.listen(0, '127.0.0.1'); port = (app.getHttpServer().address() as AddressInfo).port;
+  });
+  beforeEach(() => { envelopes.length = 0; });
+  afterEach(context => {
+    if (context.task.result?.state === 'fail') console.error('D1 safe received envelope only:', JSON.stringify(envelopes));
   });
   afterAll(async () => { await app?.close(); await setup?.end(); });
   async function call(path: string, guest = 0, body?: string, extra: Record<string, string> = {}, method = body === undefined ? 'GET' : 'POST') {
     const g = guests[guest]!;
-    return fetch(`${base}/api/v1/journeys${path}`, { method, headers: {
-      Host: '127.0.0.1:3000', Origin: origin, Cookie: `skillbot_guest_dev=${g.token}`,
-      'X-CSRF-Token': csrfProof(g.token, g.owner, g.expires, origin), 'Content-Type': 'application/json', ...extra,
-    }, ...(body === undefined ? {} : { body }) });
+    const payload = body ?? '';
+    return new Promise<Response>((resolve, reject) => {
+      const req = httpRequest({ host: '127.0.0.1', port, agent: false, method, path: `/api/v1/journeys${path}`,
+        headers: { Host: '127.0.0.1:3000', Origin: origin, 'Sec-Fetch-Site': 'same-origin',
+          Cookie: `skillbot_guest_dev=${g.token}`, 'X-CSRF-Token': csrfProof(g.token, g.owner, g.expires, origin),
+          'Content-Type': 'application/json', ...(body === undefined ? {} : { 'Content-Length': String(Buffer.byteLength(payload)) }),
+          ...extra } }, res => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => { chunks.push(chunk); });
+        res.once('error', () => reject(new Error('D1 fixture response error')));
+        res.once('aborted', () => reject(new Error('D1 fixture response aborted')));
+        res.once('end', () => {
+          try {
+            const headers = new Headers();
+            for (let i = 0; i < res.rawHeaders.length; i += 2) headers.append(res.rawHeaders[i]!, res.rawHeaders[i + 1]!);
+            const noBody = method === 'HEAD' || [204, 205, 304].includes(res.statusCode!);
+            resolve(new Response(noBody ? null : Buffer.concat(chunks).toString('utf8'), { status: res.statusCode!, headers }));
+          } catch { reject(new Error('D1 fixture response conversion failed')); }
+        });
+      });
+      req.once('error', () => reject(new Error('D1 fixture request error')));
+      req.end(body);
+    });
   }
   async function create(input: unknown, guest = 0) {
     const r = await call('', guest, JSON.stringify(input)); expect(r.status).toBe(201);

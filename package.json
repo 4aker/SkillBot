@@ -23,6 +23,12 @@
   "overrides": {
     "@nestjs/platform-express@11.2.8": {
       "multer": "2.5.0"
+    },
+    "@typescript-eslint/typescript-estree@8.72.1": {
+      "minimatch": "11.0.5"
+    },
+    "vitest@4.1.12": {
+      "vite": "7.3.7"
     }
   },
   "devDependencies": {
@@ -30,6 +36,6 @@
     "eslint": "^9.34.0",
     "globals": "^16.3.0",
     "typescript": "^5.9.2",
-    "typescript-eslint": "^8.41.0"
+    "typescript-eslint": "8.72.1"
   }
 }
