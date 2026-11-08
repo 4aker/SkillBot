@@ -4,9 +4,10 @@ import {
   type DynamicModule, type INestApplication,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { request as httpRequest, type IncomingMessage } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { PoolClient } from 'pg';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { DbService } from '../db/db.service';
 import { guestTokenDigest } from '../guest-sessions/guest-token';
 import type { GuestSessionOptions } from '../guest-sessions/guest-session.types';
@@ -98,19 +99,56 @@ sessions.providers = sessions.providers!.map(provider =>
 class SyntheticApplication {}
 
 describe('C2 actual Nest DI/APP_GUARD with controlled C1 DB fixture — NOT real PostgreSQL', () => {
-  let app: INestApplication, base: string;
+  let app: INestApplication, port: number;
+  // C2 403 root cause UNKNOWN until runtime request/predicate evidence exists.
+  // Retain only an allowlisted projection of headers actually received before guards.
+  const envelopes: Array<{ names: string[]; host: string[]; origin: string[]; site: string[] }> = [];
+  function envelope(request: IncomingMessage) {
+    const names: string[] = [], host: string[] = [], origins: string[] = [], site: string[] = [];
+    for (let i = 0; i < request.rawHeaders.length; i += 2) {
+      const name = request.rawHeaders[i]!.toLowerCase(), value = request.rawHeaders[i + 1];
+      names.push(['host', 'origin', 'sec-fetch-site', 'cookie', 'x-csrf-token', 'content-type',
+        'content-length', 'connection', 'transfer-encoding', 'forwarded'].includes(name) ? name : '[OTHER]');
+      if (name === 'host') host.push(value === '127.0.0.1:3000' ? value : '[UNEXPECTED]');
+      if (name === 'origin') origins.push(value === origin ? value : '[UNEXPECTED]');
+      if (name === 'sec-fetch-site') site.push(value === 'same-origin' ? value : '[UNEXPECTED]');
+    }
+    return { names, host, origin: origins, site };
+  }
   beforeAll(async () => {
     app = await NestFactory.create(SyntheticApplication, { logger: false, abortOnError: false });
+    app.use((request: IncomingMessage, _response: unknown, next: () => void) => {
+      envelopes.push(envelope(request)); next();
+    });
     await app.listen(0, '127.0.0.1');
-    base = `http://127.0.0.1:${(app.getHttpServer().address() as AddressInfo).port}`;
+    port = (app.getHttpServer().address() as AddressInfo).port;
   });
-  beforeEach(() => { clock = epoch; revoked = false; failAfterGuard = undefined; queries.length = 0; handlerEntries = 0; });
+  beforeEach(() => { clock = epoch; revoked = false; failAfterGuard = undefined; queries.length = 0; handlerEntries = 0; envelopes.length = 0; });
+  afterEach(context => {
+    if (context.task.result?.state === 'fail') console.error('C2 safe received envelope only:', JSON.stringify(envelopes));
+  });
   afterAll(async () => { await app?.close(); });
   async function call(kind: string, id: string, token = a, proof = proofs.a, method = 'GET', body = '{}') {
-    return fetch(`${base}/__private_probe/${kind}/${id}`, { method,
-      headers: { Host: '127.0.0.1:3000', Origin: origin, Cookie: `skillbot_guest_dev=${token}`,
-        'X-CSRF-Token': proof, 'Content-Type': 'application/json' },
-      ...(method === 'GET' ? {} : { body }),
+    const payload = method === 'GET' ? '' : body;
+    return new Promise<Response>((resolve, reject) => {
+      const req = httpRequest({ host: '127.0.0.1', port, agent: false, method, path: `/__private_probe/${kind}/${id}`,
+        headers: { Host: '127.0.0.1:3000', Origin: origin, 'Sec-Fetch-Site': 'same-origin',
+          Cookie: `skillbot_guest_dev=${token}`, 'X-CSRF-Token': proof, 'Content-Type': 'application/json',
+          ...(method === 'GET' ? {} : { 'Content-Length': String(Buffer.byteLength(payload)) }) } }, res => {
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => { chunks.push(chunk); });
+        res.once('error', () => reject(new Error('C2 fixture response error')));
+        res.once('aborted', () => reject(new Error('C2 fixture response aborted')));
+        res.once('end', () => {
+          try {
+            const headers = new Headers();
+            for (let i = 0; i < res.rawHeaders.length; i += 2) headers.append(res.rawHeaders[i]!, res.rawHeaders[i + 1]!);
+            resolve(new Response(Buffer.concat(chunks).toString('utf8'), { status: res.statusCode!, headers }));
+          } catch { reject(new Error('C2 fixture response conversion failed')); }
+        });
+      });
+      req.once('error', () => reject(new Error('C2 fixture request error')));
+      req.end(payload);
     });
   }
   it.each(['journey', 'consent', 'attempt', 'evidence'])('owner inspect succeeds; foreign/unknown %s exact404', async kind => {

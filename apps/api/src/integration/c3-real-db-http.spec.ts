@@ -185,11 +185,43 @@ suite('c3-real-db-http — disconnected Nest with real C1 and PG17', () => {
   it('aborted raw body allocates no row and does not poison the next authenticated connection', async () => {
     const before = (await setup.query('SELECT count(*)::int AS n FROM skillbot_s0.guest_sessions')).rows[0].n;
     await new Promise<void>((resolve, reject) => {
-      const req = httpRequest({ host: '127.0.0.1', port, method: 'POST', path: '/api/v1/guest-sessions',
+      const deliberate = new Error('intentional fixture abort');
+      let settled = false, aborting = false, writing = false;
+      let connected: (() => void) | undefined;
+      const req = httpRequest({ host: '127.0.0.1', port, agent: false, method: 'POST', path: '/api/v1/guest-sessions',
         headers: { Host: '127.0.0.1:5173', Origin: options.cookie.origin, 'Content-Type': 'application/json',
           'X-SkillBot-Bootstrap': '1', 'Content-Length': '100' } });
-      req.once('error', () => resolve()); req.once('socket', socket => { socket.once('connect', () => { req.write('{', () => req.destroy()); }); });
-      req.setTimeout(2000, () => { req.destroy(); reject(new Error('abort fixture timeout')); });
+      const timer = setTimeout(() => { req.destroy(); complete(new Error('abort fixture timeout')); }, 2000);
+      function complete(error?: Error) {
+        if (settled) return;
+        settled = true; clearTimeout(timer);
+        if (connected) req.socket?.removeListener('connect', connected);
+        req.removeListener('socket', onSocket);
+        // Keep the error handler until close: destroy/timeout may emit asynchronously.
+        if (error) reject(error); else resolve();
+      }
+      function onError(error: Error) {
+        if (!aborting || error !== deliberate) complete(new Error('abort fixture unexpected request error'));
+        // The deliberate error is expected; wait for terminal close before success.
+      }
+      function onClose() {
+        complete(aborting ? undefined : new Error('abort fixture closed before partial write'));
+        req.removeListener('error', onError); req.removeListener('close', onClose);
+      }
+      function writePartial() {
+        if (settled || writing) return;
+        writing = true;
+        req.write('{', error => {
+          if (settled) return;
+          if (error) { req.destroy(); complete(new Error('abort fixture partial write failed')); return; }
+          aborting = true; req.destroy(deliberate);
+        });
+      }
+      function onSocket(socket: import('node:net').Socket) {
+        if (socket.connecting) { connected = writePartial; socket.once('connect', connected); }
+        else writePartial();
+      }
+      req.on('error', onError); req.once('close', onClose); req.once('socket', onSocket);
     });
     const s = await auth(); const current = await call('GET', '/current', s.headers); expect(current.status).toBe(200); noCookie(current);
     expect((await setup.query('SELECT count(*)::int AS n FROM skillbot_s0.guest_sessions')).rows[0].n).toBe(before + 1);

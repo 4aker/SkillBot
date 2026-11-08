@@ -48,7 +48,7 @@ const sessions = {
 const transport = SessionTransportModule.forDisposableTest(options);
 const c1 = transport.imports![0] as DynamicModule;
 c1.providers = c1.providers!.map(provider => {
-  if (provider === GuestSessionService) return { provide: GuestSessionService, useValue: sessions };
+  if (typeof provider === 'object' && 'provide' in provider && provider.provide === GuestSessionService) return { provide: GuestSessionService, useValue: sessions };
   if (typeof provider === 'object' && 'provide' in provider && provider.provide === DbService) return {
     provide: DbService, useValue: { acquire: () => { throw new Error('DB FORBIDDEN IN HTTP FIXTURE'); } },
   };
