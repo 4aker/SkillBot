@@ -1,5 +1,8 @@
 import { type DynamicModule, Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { DbService } from '../db/db.service';
+import { GuestCookiePolicy } from '../guest-sessions/guest-cookie.policy';
+import { GuestSessionService } from '../guest-sessions/guest-session.service';
 import { GuestSessionModule } from '../guest-sessions/guest-session.module';
 import { GUEST_SESSION_OPTIONS, type GuestSessionOptions } from '../guest-sessions/guest-session.types';
 import { AuthorizedResourceService } from './authorized-resource.service';
@@ -15,8 +18,19 @@ export class PrivateAuthorizationModule {
       imports: [GuestSessionModule.forDisposableTest(options)],
       providers: [
         { provide: GUEST_SESSION_OPTIONS, useValue: Object.freeze({ ...options, cookie: Object.freeze({ ...options.cookie }) }) },
-        PrivateRequestGuard, { provide: APP_GUARD, useExisting: PrivateRequestGuard },
-        OwnedResourceRepository, AuthorizedResourceService,
+        {
+          provide: PrivateRequestGuard,
+          useFactory: (sessions: GuestSessionService, cookies: GuestCookiePolicy, sessionOptions: GuestSessionOptions) =>
+            new PrivateRequestGuard(sessions, cookies, sessionOptions),
+          inject: [GuestSessionService, GuestCookiePolicy, GUEST_SESSION_OPTIONS],
+        },
+        { provide: APP_GUARD, useExisting: PrivateRequestGuard },
+        OwnedResourceRepository,
+        {
+          provide: AuthorizedResourceService,
+          useFactory: (db: DbService, owners: OwnedResourceRepository) => new AuthorizedResourceService(db, owners),
+          inject: [DbService, OwnedResourceRepository],
+        },
       ],
       exports: [PrivateRequestGuard, AuthorizedResourceService],
     };
